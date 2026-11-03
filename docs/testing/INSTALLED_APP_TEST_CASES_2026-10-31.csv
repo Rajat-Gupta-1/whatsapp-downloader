@@ -1,0 +1,170 @@
+Runner item,Result
+"same file sent to two client groups produces independent physical files",PASS
+"repeated content is skipped only within its own group; repeated events are idempotent",PASS
+"different content with the same original filename never overwrites",PASS
+"unmapped groups, direct chats, old messages, and paused groups are ignored",PASS
+"outgoing attachments use their destination group",PASS
+"transient failures retry; permanent failures can be retried manually",PASS
+"missing duplicate source files are saved again",PASS
+"crash after file publication is recovered without writing another file",PASS
+"recovered messages are blocked if WhatsApp returns a different group identity",PASS
+"oversized files fail without being published",PASS
+"renaming a group or client keeps its original folder and monitoring start time",PASS
+"a group paused during a download cannot publish that attachment",PASS
+"recovery can accept a message from an earlier enabled period but not from the pause",PASS
+"saved-session startup retries after an offline network, coalesces work and suspends on explicit unlink",PASS
+"automatic connection waits for one attempt and stops without starting another",PASS
+"history grows a finite window until it crosses the lower timestamp boundary",PASS
+"short, empty, same-second and capped histories report incomplete",PASS
+"history rejects a different chat or a foreign message before queueing",PASS
+"native browser recovery policy accepts only an exact private root profile and rejects ordinary/child/different profiles",PASS
+"WhatsApp cache writes to private data rather than Program Files, with bounded browser timeouts",PASS
+"old configuration receives recovery defaults and explicit invalid bounds are rejected",PASS
+"control API enforces local access and accepts only account-discovered group mappings",PASS
+"legacy migration preserves records and produces a valid restorable pre-migration snapshot",PASS
+"periods exclude intentional pauses and retain earlier enabled intervals across resume and rename",PASS
+"unsupported future schema and failed migrations leave the old data intact",PASS
+"version-1 upgrade snapshots existing records and adds folder/import metadata without inventing paths",PASS
+"a failed version-2 migration rolls back new columns and retains the version-1 checkpoint",PASS
+"distribution audit hashes an allowlisted payload and rejects private data or developer extras",PASS
+"distribution audit rejects portable links and machine-specific defaults",PASS
+"vendor protocol session source is permitted but browser profile artifacts are rejected",PASS
+"only clean defaults and expected program assets are distributed",PASS
+"folder and historical API requires explicit scoped requests and retains old destinations",PASS
+"folder helper prepares once and verifies native COM options without opening a dialog",PASS
+"Downloads default resolves redirected folders and falls back without changing the registry",PASS
+"destination changes pin accepted work, retain old files and deduplicate across own previous destinations",PASS
+"current, historical, nested, linked and protected destinations cannot be shared",PASS
+"remapping a legacy group materializes old record paths without moving files",PASS
+"only an explicit range accepts legacy files; imports preserve periods/checkpoints and remain idempotent",PASS
+"incomplete range scans retain exposed files and truthful outcomes; retry and cancellation persist",PASS
+"foreign identities and unapproved imports cannot bypass historical eligibility",PASS
+"interrupted explicit scans requeue after restart and retain their original destination",PASS
+"current pause retains the requested range and cancellation prevents acceptance after an in-flight scan",PASS
+"historical service rejects oversized history windows before accepting messages",PASS
+"new live files stay flat while requested date-range files use only the selected-range folder",PASS
+"accepted legacy rows keep their monthly publication path after the layout change",PASS
+"oversized new and retained legacy ranges cannot start scans or retry; accepted records stay retained",PASS
+"recovery queues missed files, overlaps checkpoints and deduplicates repeated same-second messages",PASS
+"incomplete history still queues exposed eligible files without advancing the checkpoint",PASS
+"partial enqueue failure retains checkpoint and retry does not duplicate earlier accepted files",PASS
+"recovery rejects foreign messages, preserves successful coverage on errors and continues another group",PASS
+"recovery excludes pre-monitoring and paused periods while accepting earlier enabled files after resume",PASS
+"concurrent triggers share one recovery run and disconnect retains the old checkpoint",PASS
+"automatic and explicit history requests share a serial browser queue and a failure does not block the next",PASS
+"inclusive message dates use configured calendar boundaries including DST",PASS
+"invalid, reversed, future and nonexistent calendar dates are rejected",PASS
+"91 inclusive calendar days allow mid-month starts and reject day 92 across leap years and DST",PASS
+"installed first run creates private defaults and preserves edited settings across upgrades",PASS
+"startup options handle quoted data locations and reject invalid or unknown arguments",PASS
+"schema-3 layout upgrade snapshots accepted rows and preserves legacy layout as null",PASS
+"failed layout migration keeps schema-3 records and rolls back new metadata",PASS
+"unavailable Wi-Fi media receives a durable delayed fresh lookup and saves after restart without duplicate publication",PASS
+"automatic media backoff is bounded, respects paused groups and permits explicit manual retry",PASS
+"identity mismatch, advertised oversize and invalid downloaded bytes never schedule automatic retries",PASS
+"deferred retries yield to new live work and honor a disabled/reduced retry budget",PASS
+"schema-4 migration snapshots and preserves rows/layout/periods while adding an empty retry schedule",PASS
+"a failed retry-schedule write rolls back the failure outcome rather than leaving a partial decision",PASS
+"backup creation failure aborts migration before schema mutation",PASS
+"reopening after an office/weekend shutdown recovers enabled-period files and accepted work without importing paused history",PASS
+"unsafe and reserved Windows filenames become ordinary leaf filenames",PASS
+"same names have different folders and invalid group IDs are rejected",PASS
+"month folders use the configured timezone",PASS
+"junctions inside a client folder cannot redirect downloads to another client",PASS
+"SEC-DL-001 connection loss during media download retains pending work without publishing",PASS
+"SEC-DL-002 shutdown during media download cannot publish after stop was requested",PASS
+"SEC-DL-005 replacing a ready session blocks stale media and retains work for a fresh retry",PASS
+"SEC-DL-006 disconnect exceptions do not consume the last retry or discard accepted work",PASS
+"SEC-STATE-001 connection epochs change at ready boundaries but not harmless detail updates",PASS
+"SEC-STATE-002 history descriptor from a replaced session cannot be scanned",PASS
+"SEC-DL-003 checking a missing duplicate original never recreates its old directory",PASS
+"SEC-DL-100 invalid media encoding or filename cannot publish a file",PASS
+"SEC-DL-101 invalid media encoding or filename cannot publish a file",PASS
+"SEC-DL-102 invalid media encoding or filename cannot publish a file",PASS
+"SEC-DL-103 invalid media encoding or filename cannot publish a file",PASS
+"SEC-DL-104 invalid media encoding or filename cannot publish a file",PASS
+"SEC-DL-004 executable-looking attachments are saved as data and never executed",PASS
+"SEC-FS-001 disk-full write failure removes temporary output and records failure",PASS
+"SEC-FS-002 publication permission failure removes staging and never claims success",PASS
+"SEC-FS-003 conflicting content at the deterministic target is never overwritten",PASS
+"SEC-FS-004 modified duplicate originals are not trusted and are never overwritten",PASS
+"SEC-DL-007 hostile message metadata cannot create queued files",PASS
+"SEC-DL-008 advertised oversize attachments are rejected before downloading media",PASS
+"SEC-PATH-001 hostile filename corpus stays in one safe Windows leaf",PASS
+"SEC-HTTP-001 no token",PASS
+"SEC-HTTP-002 empty token",PASS
+"SEC-HTTP-003 nonhex token",PASS
+"SEC-HTTP-004 short token",PASS
+"SEC-HTTP-005 long token",PASS
+"SEC-HTTP-006 incorrect token",PASS
+"SEC-HTTP-007 foreign origin",PASS
+"SEC-HTTP-008 opaque origin",PASS
+"SEC-HTTP-009 other loopback origin",PASS
+"SEC-HTTP-010 foreign Host",PASS
+"SEC-HTTP-011 localhost Host alias",PASS
+"SEC-HTTP-012 spoofed suffix Host",PASS
+"SEC-HTTP-013 token in query is insufficient",PASS
+"SEC-HTTP-014 token in cookie is insufficient",PASS
+"SEC-HTTP-015 GET cannot unlink",PASS
+"SEC-HTTP-016 DELETE cannot mutate",PASS
+"SEC-HTTP-017 PUT cannot mutate",PASS
+"SEC-HTTP-018 CORS preflight not enabled",PASS
+"SEC-HTTP-019 malformed JSON",PASS
+"SEC-HTTP-020 oversized JSON",PASS
+"SEC-HTTP-021 null cannot start connection",PASS
+"SEC-HTTP-022 array cannot start connection",PASS
+"SEC-HTTP-023 boolean cannot start connection",PASS
+"SEC-HTTP-024 string cannot start connection",PASS
+"SEC-HTTP-025 wrong content type",PASS
+"SEC-HTTP-026 missing content type",PASS
+"SEC-HTTP-027 unconfirmed logout",PASS
+"SEC-HTTP-028 string confirmation rejected",PASS
+"SEC-HTTP-029 unconfigured group unlink",PASS
+"SEC-HTTP-030 real-mode demo route blocked",PASS
+"SEC-HTTP-031 unknown folder route cannot open arbitrary path",PASS
+"SEC-PRIVATE-1 private/traversal route /config.json",PASS
+"SEC-PRIVATE-2 private/traversal route /.local/inbox.sqlite",PASS
+"SEC-PRIVATE-3 private/traversal route /.local/session/session/Default/Cookies",PASS
+"SEC-PRIVATE-4 private/traversal route /src/main.js",PASS
+"SEC-PRIVATE-5 private/traversal route /installer/client-invoice-inbox.iss",PASS
+"SEC-PRIVATE-6 private/traversal route /dist/private.exe",PASS
+"SEC-PRIVATE-7 private/traversal route /../config.json",PASS
+"SEC-PRIVATE-8 private/traversal route /%2e%2e/config.json",PASS
+"SEC-PRIVATE-9 private/traversal route /BUILD_MANIFEST.json",PASS
+"SEC-HTTP-032 loopback and security headers",PASS
+"SEC-HTTP-033 tokens differ between server instances",PASS
+"SEC-HTTP-034 picker is serialized and cancellation creates nothing",PASS
+"SEC-SQL-001 SQL-like client labels remain literal data",PASS
+"SEC-INPUT-1 reject invalid or conflicting mapping",PASS
+"SEC-INPUT-2 reject invalid or conflicting mapping",PASS
+"SEC-INPUT-3 reject invalid or conflicting mapping",PASS
+"SEC-INPUT-4 reject invalid or conflicting mapping",PASS
+"SEC-INPUT-5 reject invalid or conflicting mapping",PASS
+"SEC-INPUT-6 reject invalid or conflicting mapping",PASS
+"SEC-INPUT-7 reject invalid or conflicting mapping",PASS
+"SEC-SQL-002 injected retry ID cannot alter database",PASS
+"SEC-HTTP-035 no unexpected pending jobs or download rows after negative matrix",PASS
+"Security HTTP access and unintended-action matrix",PASS
+"group unlink retains folders/records/pending work, closes periods and persists across restart",PASS
+"schema-2 upgrade produces a verified backup before adding durable link state",PASS
+"account unlink logs out remotely before scoped profile removal and permits manual reconnect",PASS
+"account unlink rejects offline and unexpected profiles, and retains local auth when remote logout fails",PASS
+"stopping closes the browser even when the library's legacy connection check is absent",PASS
+"Stop before linking or connecting completes without leaving an initialization pending",PASS
+"failed initialization closes its owned browser before retry and never logs out the account",PASS
+"identifier normalization accepts both field names and rejects conflicts without inventing IDs",PASS
+"detached messages retain full incoming/outgoing identities and media lookup uses the normalized ID",PASS
+"group discovery reads only descriptors and selected history lookup does not serialize other chats",PASS
+"group discovery rejects mismatched, malformed and duplicate returned identities",PASS
+"adapter retains bounded public history calls and normalizes returned message IDs",PASS
+"media compatibility preserves successful downloads and wraps each detached message once",PASS
+"minified media error retries with declared MIME type and exact attachment/group identities",PASS
+"ordinary media errors retain normal retry behavior without the MIME fallback",PASS
+"MIME fallback rejects a different group before downloading and preserves unavailable media",PASS
+"setup-approved startup quotes its own launcher, persists an opt-out and updates only its remembered command",PASS
+"startup cannot overwrite foreign entries, accept string flags or modify anything in unavailable source/demo mode",PASS
+"setup permission is applied once per setup revision and later operator changes are retained",PASS
+"missing setup permission cannot inherit an older enabled preference or change Windows startup",PASS
+"denied Windows startup changes stay visibly unregistered and malformed preferences never modify the registry",PASS
+"startup eligibility canonicalizes Windows data aliases and excludes source/demo/custom roots without registering anything",PASS
+"native registry adapter reads/writes/removes only a disposable test value outside Windows Run",PASS

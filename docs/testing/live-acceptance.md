@@ -1,0 +1,40 @@
+# Real-account operator acceptance
+
+Status: **IN PROGRESS — selected real cases passed, remaining limitations listed below**. Executed 29 October 2026 with operator participation and two explicitly selected non-sensitive groups. Do not put session QR codes, private group IDs, invoice contents or client names in this public project record.
+
+| Case     | Procedure                                                                                                                                  | Pass criterion                                                                                    | Evidence/status         |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | ----------------------- |
+| LIVE-001 | Operator links on target computer using normal WhatsApp flow                                                                               | Ready, saved session reusable after restart                                                       | PASS — 29 October, operator confirmation + API ready before/after app restart |
+| LIVE-002 | Two non-sensitive test groups; PDF/spreadsheet/photo; repeat same PDF within and across groups; different bytes with same filename         | Correct physical destinations, zero cross-group writes/overwrites, within-group duplicate skipped | PASS — PDF/XLSX/JPEG, matching hashes/sizes, separate PDF file identities, within-group duplicate, same-name different photos retained |
+| LIVE-003 | Stop/disconnect during enabled interval; share test file; restart/reconnect and check recovery; inspect truncated/unavailable-history case | Exposed eligible files recover; incomplete availability clearly shown; no false completeness      | PARTIAL — offline photo recovered on restart and hash verified; both exposed windows checked. Actual truncated/unavailable history not reproduced live; fixture coverage only |
+| LIVE-004 | Accept queued file, pause, share another, resume                                                                                           | Accepted queued file retained; pause-period file excluded; no automatic pre-monitoring import               | PASS — paused-period photo absent before/after resume+scan; later accepted photo observed pending, paused before publication, retained pending and saved after resume; pre-monitoring samples excluded |
+| LIVE-005 | Operator reviews backup set and restores a copy to separate location; verify sample hashes and group records                               | Consistent verified recovery copy and usable rollback instructions                                | PARTIAL — stopped-app consistent copy restored separately; integrity ok, 2 groups/7 records/4 periods/2 scan records, 6 file hashes matched. Operator review pending; session omitted |
+| LIVE-006 | On the updated source/installed app, operator browses/selects distinct existing folders, edits a group destination, sends a harmless new file and requests an agreed older date range | Old files remain; new accepted work uses selected folder; native dialog usable; exposed historical files respect message dates and truthful status | NOT EXECUTED — fixture/API/headless UI coverage passed, actual native picker/remap and older WhatsApp availability still require operator participation |
+
+Record date, redacted group labels, file hashes, observed statuses and operator decision when executed. Failed cases remain failed until retested with a documented change. No automated sending is authorized by this test plan; the operator shares samples.
+
+## Evidence and limitations
+
+Latest normal-app totals: **6 saved, 1 duplicate, 0 failed, 0 pending**, both test groups enabled. Initial photo failure (`t`) passed after ADR-006; initial discovery failure (`r`) passed after ADR-005. No message was sent automatically and no screen control was used.
+
+Representative hashes: same PDF in both groups `e630f1e65c5f5e1d0f7d45950e4487e69474d7122c03da181dd78d328de7c75d`; downtime-recovered photo `dcfdaf622730d18c619b969a31a63f289960906107f55f24469e0bf76a7a444d`; retained queued photo `3c26e46054dc019de40a3da7d2c67466ef6ad34e5c43bf5f82506eb0a1361446`. No attachment contents are included here.
+
+Redacted result files are under ignored `test-results/`: live-attachment-check, live-recovery-check, live-pause-check, live-queued-pause-check and live-backup-check JSON. The pause-baseline file contains private operational identifiers and must remain ignored. The latest recovery copy is in the operator's local temporary directory; it is a test copy, not a permanent backup destination/schedule. Review the [backup/restore/rollback procedure](../09_DEPLOYMENT_PLAN.md) before acceptance. Retain NOT READY for release while the listed acceptance gaps remain.
+
+Recovery copy also reopened successfully through the application's configuration reader and DownloadStore with the expected counts/root; no WhatsApp client/session was started for that copy.
+
+Operator response, 29 October: “looks okay for now, will come back when I actually start using it.” Provisional review recorded; final backup/release acceptance remains deferred. Do not treat this wording as unconditional production approval or a chosen permanent backup destination.
+
+Version-2 source startup on 29 October retained three currently configured groups and all seven earlier download records (6 saved/1 duplicate), with zero import jobs created. No real folder remap or date import was triggered by the developer. Source panel remains connected at its existing loopback address.
+
+## Interaction refinement acceptance
+
+LIVE-007 (NOT EXECUTED): operator verifies native modern Browse appears in front, navigation/search/folder selection and Cancel. When ready to relink, confirm real Unlink WhatsApp and normal QR relinking; separately Remove link for a harmless group and re-add, verifying originals retained and no ordinary collection during removal. Actual account logout is intentionally never performed by automated QA. Schema-3 real startup retained all 22 existing download records, with 21 saved/1 duplicate and 3 linked groups, source ready; no real unlink executed. This supersedes earlier count snapshots, not their historical evidence.
+
+## LIVE-008: layout/default/activity pilot (NOT EXECUTED)
+
+Operator sends a harmless new live attachment and requests a small agreed older date range: verify direct client-root live file, selected-range child for new available historical content, duplicate references retaining original paths and dedicated activity/retry navigation. On installed normal mode, verify Downloads/client-name suggestion/custom override and safe same-label collision rejection. Recheck visible Browse speed/focus/stability with the prepared helper (LIVE-007). Fixture/native setup checks pass; they do not substitute for this pilot. Existing files and already accepted legacy work must stay in place.
+
+## LIVE-009: automatic office continuity and delayed media (NOT EXECUTED)
+
+On agreed harmless test groups after installing1.5, open the normal app once, verify own startup setting on, link if needed and leave Monitoring enabled. Close office/shut down; operator sends samples while PC off. Next Windows sign-in verify no console/browser popup, saved-login reconnect, correct client-root recovery and honest incomplete statuses. Start with network off, reconnect Wi-Fi and verify automatic connection/catch-up; temporarily unavailable media should show scheduled retry and later correct file or unresolved exhaustion, never false Saved. Verify pause exclusion, no cross-group writes, opt-out preserved and exact current-user startup removal on uninstall. Actual production Run entry/logon/network/media tests require operator; automated tests only use mocks/restricted disposable registry fixtures and temporary Demo data. Program Files UAC/other-user and older live gates remain.

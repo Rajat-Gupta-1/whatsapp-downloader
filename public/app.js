@@ -1,0 +1,346 @@
+const { element, api, showFeedback, perform, actionButton } = window.createControlPanel(refresh);
+let currentState;
+const dateRangeCalendar = new window.InvoiceDateRangeCalendar();
+const groupPicker = new window.SearchableGroupPicker({
+  root: "group-picker", button: "group-picker-button", text: "group-picker-text",
+  popup: "group-picker-popup", search: "group-search", options: "group-options",
+  empty: "group-options-empty", select: "group-select",
+}, "Select a client’s WhatsApp group");
+const historyPicker = new window.SearchableGroupPicker({
+  root: "history-picker", button: "history-picker-button", text: "history-picker-text",
+  popup: "history-picker-popup", search: "history-search", options: "history-options",
+  empty: "history-options-empty", select: "history-group",
+}, "Select an enabled client group");
+let lastGroups = "";
+
+let refreshing = false;
+let lastHistoryJobs = "";
+
+let suggestedDestination = false;
+let manuallyChosenDestination = false;
+let suggestionRequest = 0;
+
+function editGroup(group) {
+  element("group-search").value = "";
+  element("group-select").value = group.groupId;
+  element("client-name").value = group.clientName;
+  element("destination-folder").value = group.destinationPath;
+  suggestedDestination = false; manuallyChosenDestination = true;
+  renderGroupOptions(currentState);
+  element("destination-folder").focus();
+}
+
+function renderGroups(state) {
+  const signature = JSON.stringify([state.groups, state.demo, state.recovery]);
+  if (signature === lastGroups) return;
+  lastGroups = signature;
+  element("group-list").replaceChildren();
+  if (!state.groups.length) {
+    const empty = document.createElement("p");
+    empty.className = "section-description";
+    empty.textContent =
+      "No groups added yet. Connect WhatsApp, refresh your groups, then choose your first client.";
+    element("group-list").append(empty);
+  }
+  for (const group of state.groups) {
+    const fragment = element("group-template").content.cloneNode(true);
+    fragment.querySelector(".client-avatar").textContent = group.clientName
+      .split(/\s+/)
+      .map((word) => word[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase();
+    fragment.querySelector("h3").textContent = group.clientName;
+    fragment.querySelector(".group-name").textContent = group.groupName;
+    fragment.querySelector(".group-folder").textContent =
+      `${group.destinationPath}`;
+    const check = state.recovery?.find(
+      (item) => item.groupId === group.groupId,
+    );
+    const checkText = fragment.querySelector(".group-recovery");
+    const checkLabels = {
+      never: "Not checked",
+      waiting: "Waiting to check",
+      scanning: "Checking available files",
+      checked: "Checked available history",
+      incomplete: "History check incomplete",
+      failed: "History check failed",
+    };
+    const coverage =
+      check?.checkedThrough != null
+        ? ` Last successful coverage: ${new Date(check.checkedThrough * 1000).toLocaleString()}.`
+        : "";
+    checkText.textContent = `${checkLabels[check?.status] || "Not checked"}. ${check?.detail || ""}${coverage}`;
+    checkText.classList.toggle(
+      "needs-attention",
+      ["incomplete", "failed"].includes(check?.status),
+    );
+    const status = fragment.querySelector(".group-status");
+    status.textContent = group.enabled ? "● Monitoring" : "Paused";
+    status.classList.toggle("paused", !group.enabled);
+    const actions = fragment.querySelector(".group-actions");
+    actions.append(
+      actionButton("Open folder", () =>
+        api("folder/open", { groupId: group.groupId }),
+      ),
+    );
+    actions.append(
+      actionButton(group.enabled ? "Pause" : "Resume", () =>
+        api("groups/save", {
+          groupId: group.groupId,
+          clientName: group.clientName,
+          enabled: !group.enabled,
+        }),
+      ),
+    );
+    if (state.demo && group.enabled) {
+      actions.append(
+        actionButton("Sample file", () =>
+          api("demo/send", { groupId: group.groupId }),
+        ),
+      );
+      actions.append(
+        actionButton("Repeat file", () =>
+          api("demo/send", { groupId: group.groupId, sameContent: true }),
+        ),
+      );
+    }
+    actions.append(actionButton("Remove link", async () => {
+      if (!window.confirm("Remove the link for " + group.clientName + "? Monitoring stops and active searches are cancelled. Files, queued work and folder ownership are retained. You can add this exact group again later.")) return;
+      await api("groups/unlink", { groupId: group.groupId, confirm: true });
+    }));
+    actions.append(actionButton("Edit folder", () => editGroup(group)));
+    element("group-list").append(fragment);
+  }
+}
+
+function renderGroupOptions(state) {
+  const groups = [...new Map(
+    [...state.groups, ...state.availableGroups].map(group => [group.groupId, group]),
+  ).values()];
+  const clientNames = new Map(state.groups.map(group => [group.groupId, group.clientName]));
+  const titleCounts = new Map();
+  const titlePositions = new Map();
+  for (const group of groups)
+    titleCounts.set(group.groupName, (titleCounts.get(group.groupName) || 0) + 1);
+
+  groupPicker.update(groups.map(group => {
+    const clientName = clientNames.get(group.groupId) || "";
+    const position = (titlePositions.get(group.groupName) || 0) + 1;
+    titlePositions.set(group.groupName, position);
+    return {
+      value: group.groupId,
+      label: titleCounts.get(group.groupName) > 1
+        ? `${group.groupName} — ${clientName || `Group ${position}`}` : group.groupName,
+      searchText: `${group.groupName} ${group.groupId} ${clientName}`,
+    };
+  }));
+}
+
+function renderHistory(state) {
+  dateRangeCalendar.update(state.historyToday, state.historyMaximumDays || 91);
+  element("history-timezone").textContent = state.timeZone || "the configured timezone";
+  element("history-limit").textContent = `Maximum 91 days per request, including both dates. Each check reads at most ${state.historyImportLimit} recent messages from the selected group. Older ranges may report incomplete coverage. Today includes completed seconds at request time. Matches include files already collected; those are not copied again.`;
+  historyPicker.update(state.groups.map(group=>({value:group.groupId, label:group.clientName+" · "+group.groupName+(group.enabled?"":" (paused)"), searchText:group.clientName+" "+group.groupName+" "+group.groupId, disabled:!group.enabled})));
+  element("start-history-import").disabled = !state.historyImportAvailable || state.connection.state !== "ready";
+  const signature = JSON.stringify(state.historyImports);
+  if (signature === lastHistoryJobs) return;
+  lastHistoryJobs = signature;
+  const rows = [];
+  for (const job of state.historyImports || []) {
+    const row = document.createElement("article");
+    row.className = "history-job";
+    const heading = document.createElement("h3");
+    heading.textContent = `${job.clientName} · ${job.startDate} to ${job.endDate} (${job.timeZone})`;
+    const status = document.createElement("p");
+    const labels = { queued: "Queued / waiting", scanning: "Checking available history", checked: "Available range checked",
+      incomplete: "Range check incomplete", failed: "Range check failed", cancelled: "Search cancelled" };
+    status.textContent = `${labels[job.status]} · ${job.matched} matched · ${job.saved} saved · ${job.duplicate} duplicate · ${job.pending} queued · ${job.failed} failed`;
+    const detail = document.createElement("p");
+    detail.textContent = job.detail;
+    const folder = document.createElement("code");
+    folder.textContent = job.destinationPath + (job.relativeFolder ? " / " + job.relativeFolder : "");
+    row.append(heading, status, detail, folder);
+    if (["queued", "scanning"].includes(job.status)) row.append(actionButton("Cancel search", () => api("history/cancel", { importId: job.importId })));
+    if (["failed", "incomplete"].includes(job.status)) row.append(actionButton("Retry range check", () => api("history/retry", { importId: job.importId })));
+    rows.push(row);
+  }
+  element("history-jobs").replaceChildren(...rows);
+}
+
+async function refresh() {
+  if (refreshing) return;
+  refreshing = true;
+  try {
+    const state = await api("state?view=overview");
+    currentState = state;
+    const startup = state.windowsStartup || { available: false, detail: "Available in the installed normal app." };
+    element("start-with-windows").disabled = !startup.available;
+    element("start-with-windows").checked = Boolean(startup.enabled && startup.registered);
+    element("startup-detail").textContent = startup.detail;
+    const checks = state.recovery.filter(item => state.groups.some(group => group.enabled && group.groupId === item.groupId));
+    const count = status => checks.filter(item => item.status === status).length;
+    element("recovery-summary").textContent = !checks.length ? "Add an enabled group to use automatic recovery." : `Recovery: ${count("scanning")} checking · ${count("checked")} checked · ${count("incomplete") + count("failed")} need review · ${checks.filter(item => ["never", "waiting"].includes(item.status)).length} waiting. Leave groups set to Monitoring when you shut down.`;
+    element("app-version").textContent = `Whatsapp downloader ${state.applicationVersion || ""}${state.demo ? " · DEMO" : ""}`;
+    element("stop-inbox").hidden = !state.canStop;
+    element("demo-banner").hidden = !state.demo;
+    element("download-root").textContent = state.suggestedClientFolderRoot || state.downloadFolder;
+    element("connection-title").textContent = {
+      ready: "Connected and listening",
+      connecting: "Opening WhatsApp…",
+      qr: "Link your WhatsApp account",
+      syncing: "Getting things ready…",
+      unlinking: "Unlinking WhatsApp…",
+      error: "Connection needs attention",
+      disconnected: "Ready when you are",
+    }[state.connection.state];
+    element("connection-detail").textContent = state.connection.detail;
+    element("qr-container").hidden = !state.connection.qrCode;
+    if (state.connection.qrCode)
+      element("qr-code").src = state.connection.qrCode;
+    else element("qr-code").removeAttribute("src");
+    element("connect-button").disabled = [
+      "ready",
+      "connecting",
+      "qr",
+      "syncing",
+      "unlinking",
+    ].includes(state.connection.state);
+    element("connect-button").textContent =
+      state.connection.state === "ready"
+        ? "✓ Connected"
+        : state.demo
+          ? "Connect demo →"
+          : "Connect WhatsApp →";
+    element("unlink-account").hidden = state.connection.state !== "ready";
+    element("refresh-groups").disabled = state.connection.state !== "ready";
+    element("run-recovery").disabled =
+      state.connection.state !== "ready" || state.recoveryRunning;
+    element("run-recovery").textContent = state.recoveryRunning
+      ? "Checking available files…"
+      : "Check missed files";
+    for (const key of ["saved", "duplicate", "pending", "failed"])
+      element(`${key}-count`).textContent = state.summary[key];
+    renderGroups(state);
+    renderGroupOptions(state);
+
+    renderHistory(state);
+  } catch (error) {
+    element("connection-title").textContent = "Control panel disconnected";
+    element("connection-detail").textContent =
+      "The collector is stopped or unavailable. Launch Whatsapp downloader again and refresh this page. Closing the browser alone does not stop collection.";
+  } finally {
+    refreshing = false;
+  }
+}
+
+element("connect-button").addEventListener("click", () =>
+  perform(() => api("connect", {})),
+);
+element("refresh-groups").addEventListener("click", () =>
+  perform(
+    () => api("groups/refresh", {}),
+    "Groups refreshed. Select a group and enter its client name.",
+  ),
+);
+element("group-select").addEventListener("change", () => {
+  if (currentState) renderGroupOptions(currentState);
+  const selectedGroup = currentState?.groups.find(
+    (group) => group.groupId === element("group-select").value,
+  );
+  element("client-name").value = selectedGroup?.clientName || "";
+  element("destination-folder").value = selectedGroup?.destinationPath || "";
+  manuallyChosenDestination = Boolean(selectedGroup); suggestedDestination = false;
+  void suggestDestination();
+});
+
+
+element("choose-folder").addEventListener("click", async () => {
+  element("choose-folder").disabled = true;
+  element("choose-folder").textContent = "Opening…";
+  try {
+    const result = await api("folders/choose", {}, 310000);
+    if (result.folderPath) { element("destination-folder").value = result.folderPath; manuallyChosenDestination = true; suggestedDestination = false; }
+  } catch (error) { showFeedback(error.message, true); }
+  finally { element("choose-folder").disabled = false; element("choose-folder").textContent = "Browse…"; }
+});
+
+element("history-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!element("history-group").value) { historyPicker.open(); showFeedback("Choose an enabled client group first.", true); return; }
+  if (!element("history-start").value || !element("history-end").value) { showFeedback("Choose a start and end date first.", true); dateRangeCalendar.open(); return; }
+  void perform(() => api("history/import", {
+    groupId: element("history-group").value,
+    startDate: element("history-start").value,
+    endDate: element("history-end").value,
+  }), "Date-range import requested. Check its coverage and file outcomes below.");
+});
+element("run-recovery").addEventListener("click", () =>
+  perform(
+    () => api("recovery/run", {}),
+    "History check requested. Review each group’s result and the download activity.",
+  ),
+);
+element("group-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const groupId = element("group-select").value;
+  if (!groupId) { groupPicker.open(); showFeedback("Choose a WhatsApp group first.", true); return; }
+  const existing = currentState?.groups.find(
+    (group) => group.groupId === groupId,
+  );
+  void perform(async () => {
+    await api("groups/save", {
+      groupId,
+      clientName: element("client-name").value,
+      enabled: existing ? Boolean(existing.enabled) : true,
+      preserveMonitoring: true,
+      folderPath: element("destination-folder").value,
+      useSuggestedFolder: suggestedDestination,
+    });
+    element("group-form").reset();
+    suggestedDestination = false; manuallyChosenDestination = false; suggestionRequest++;
+    if (currentState) renderGroupOptions(currentState);
+  }, "Client group saved. Existing files and accepted work stay at their original destinations; new work uses the selected folder.");
+});
+void refresh();
+setInterval(() => {
+  void refresh();
+}, 2000);
+
+element("unlink-account").addEventListener("click", () => {
+  if (!window.confirm("Unlink this computer from WhatsApp? Downloads stop until you link again. Saved files, client folders and records are retained.")) return;
+  element("unlink-account").disabled = true;
+  void perform(() => api("account/unlink", { confirm: true }, 120000), "WhatsApp link terminated. Files and records retained.")
+    .finally(() => { element("unlink-account").disabled = false; });
+});
+
+async function suggestDestination() {
+  const id = ++suggestionRequest;
+  if (!currentState?.suggestedClientFolderRoot || manuallyChosenDestination) return;
+  const name = element("client-name").value.trim();
+  if (!name) { element("destination-folder").value = ""; suggestedDestination = false; return; }
+  try {
+    const result = await api("folders/suggest", { clientName: name });
+    if (id !== suggestionRequest || manuallyChosenDestination) return;
+    element("destination-folder").value = result.folderPath;
+    suggestedDestination = true;
+  } catch { /* Required inputs/server validation still protect Save. */ }
+}
+element("client-name").addEventListener("input", () => { void suggestDestination(); });
+element("destination-folder").addEventListener("input", () => { manuallyChosenDestination = true; suggestedDestination = false; suggestionRequest++; });
+
+let stopRequested = false;
+element("stop-inbox").addEventListener("click", async () => {
+  if (stopRequested || !window.confirm("Stop automatic downloads on this computer? Saved files and login will be retained. Launch the app to resume; automatic startup also resumes at your next sign-in if enabled.")) return;
+  try {
+    await api("app/stop", { confirm: true });
+    stopRequested = true;
+    element("stop-inbox").disabled = true;
+    showFeedback("Inbox is stopping. Automatic downloads resume when you launch the app again, or after your next Windows sign-in if automatic startup is enabled. Saved files and login are retained.");
+  } catch (error) { showFeedback(error.message, true); }
+});
+
+element("start-with-windows").addEventListener("change", async () => {
+  const checkbox = element("start-with-windows"); const enabled = checkbox.checked; checkbox.disabled = true;
+  await perform(() => api("app/startup", {enabled}), enabled ? "The inbox will start silently after you sign into Windows." : "Automatic Windows startup turned off.");
+});

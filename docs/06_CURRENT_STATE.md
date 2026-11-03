@@ -1,0 +1,55 @@
+# Current project state
+
+Updated **2 November2026** (Asia/Kolkata). Latest unsigned connection-recovery candidate **1.6.4** (retains1.6.3 security fixes), schema **5**, public name **Whatsapp downloader**. [Cleanup review and verification](testing/CODE_CLEANUP_2026-11-01.md), [per-file ledger](testing/CODE_CLEANUP_FILE_REVIEW_2026-11-01.csv), PRD/TRD and TASKS are authoritative. **26 of29 tasks complete; TASK-028/029 COMPLETED** against maintenance/fixture acceptance. TASK-012/016 IN PROGRESS; TASK-013 BLOCKED by remaining live/operator/independent-PC gates. Broad production certification **NOT READY**; user considers feature set final.
+
+## Current implementation
+
+One local Windows operator; exact full-group-ID routing, exclusive current/historical folders, accepted destination/layout snapshots and group-local exact-byte deduplication. Normal live/recovery files flat; explicitly requested historical files use selected-range child; null legacy accepted layouts retain monthly publication. No files moved on remap or upgrade.
+
+91-inclusive-day calendar imports remain explicit. Normal bounded history recovery uses durable enabled periods/checkpoints after reconnect and periodic/manual scans; pause exclusions retained. Delayed classified media retries remain bounded/durable and yield to live work. Expired/deleted/unexposed media cannot be guaranteed. No new dependency/schema/feature, remote access, sending, attachment execution or unattended updater.
+
+Normal setup directly requests admin approval/default C:\Program Files\Whatsapp downloader; explicit coordinator /CURRENTUSER fallback only. Confirmed records protect folder/scope relocation; Stop, backup and uninstall/reinstall required to relocate. Public name changed earlier; old AppId, ClientInvoiceInbox private data root/schema5 preserved. Background permission unchecked in setup, versioned and applied as original user interactively; silent deployment needs later ordinary-user launch. Later UI opt-out retained until a new setup revision; missing permission metadata fails closed. Starts after Windows sign-in, independently of opening the dashboard, with saved login/network required. No pre-login service.
+
+Stop aborts launch and closes owned browser/workers/store before exit. Exact private-profile orphan recovery requires verified browser identity/dead parent; no generic browser kill or login deletion. Account unlink remains explicit/confirmed; group unlink retains queue/ownership/records.
+
+## Cleanup and latest verified state
+
+Reviewed93 existing first-party project files, added1 shared browser helper. Consolidated duplicate UI requests/feedback/buttons and exact routing helper; removed unused picker wrappers/test-only query/obsolete CSS; retained compatibility and security paths. Current README replaces obsolete accumulated release instructions. Local config.json ignored. Automated installer verifier now refuses regular production-identity runs and requires isolated QA build; QA artifacts outside dist.
+
+- Baseline and final **169 PASS /0 FAIL /0 SKIP** native,168 leaves plus HTTP matrix. Configuration/backward compatibility, migration/snapshot/restore/rollback and recovery/security edge cases pass. Tests retained.
+- Full hidden Overview/Activity/selector/history/calendar/filter/remap/confirmation/injection regression passes. Desktop/mobile screenshots reviewed; compact calendar fit1366x600/390x640 preserved.68 JS files and PowerShell syntax pass.
+- Local20-group/1000-row/20-request API p95 **5.55ms**, target500ms on source Node24.22.1. Not a network or WhatsApp SLA.
+- Final staged native normal-mode quiet duplicate/Stop/exit0/removed lock/retained DB/log rotation passes in isolated data with no linked account/browser opened. No operator Run changes.
+- Final clean payload **5,286** files; every installed hash matches; **39** current source/public/package/default/instruction assets match staging. OpenJS runtime/Microsoft csc/Pyrsys ISCC signatures and hashes verified. Dependencies/lock/overrides unchanged; audit not rerun. App/helper/installer unsigned.
+- Same-final-payload isolated per-user QA lifecycle passes no-record fresh install, yes/no consent revisions, actual location-change and active-runtime blocks, bundled Demo startup, same-folder upgrade, config/row/file preservation, uninstall/data retention and SQLite integrity. Production identity/UAC not automatically installed.
+- Regular dist/WhatsappDownloader-Setup-1.6.2-x64.exe **29,945,943 bytes**, SHA-256 **0c158cd728f23d33207e02c612366a7f869d0265b8bdcfe3e750794fbe5155ab**. Adjacent checksum/build-report. Previous1.6.1 unchanged.
+- Source-only93-file snapshot .local/code-backups/code-cleanup-2026-11-01-5c312c5a1e14428cb86514eb443c1d43. No operator sessions/invoices/config/DB in snapshot. File ledger, raw cleanup-* evidence and documentation checks recorded; manual consistency review completed at handover.
+
+## 1.6.3 security candidate
+
+- Independent security review with live probes of an isolated demo instance. Fixes: destinations overlapping the user/all-users Windows Start Menu (including Startup) are rejected; newly saved attachments carry the Mark-of-the-Web internet-zone marker (ZoneId=3, no URLs). Existing mappings and files unchanged; no schema or dependency change.
+- **172 PASS / 0 FAIL** native. Production audit: 7 moderate advisories in archiver/glob/minimatch reached only through the unused RemoteAuth strategy.
+- Build script downloads now use -UseBasicParsing so non-interactive Windows PowerShell builds work; checksum/signature checks unchanged. Built with pnpm 10.11.0 via corepack.
+- Regular dist/WhatsappDownloader-Setup-1.6.3-x64.exe **29,944,756 bytes**, SHA-256 **7c74539c2777f08fe1687d339ddea6f160f7d1a9213171d6ff4030d06f3f5ec0**; clean payload 5,286 files. Same-payload isolated QA lifecycle passed (fresh install, 5,286 installed hashes, running-upgrade and location-change blocks, bundled startup, upgrade/uninstall data retention). A leftover QA 1.5.0 test install was removed first, with operator approval. Unsigned; real-account, UAC and second-PC gates remain.
+
+## Pending operator and release acceptance
+
+Cleanup did not restart/upgrade operator collector or data, inspect attachments, link/unlink the account, close an operator browser or register real Windows startup. Earlier31 October diagnostic closed one verified orphan root without deleting login; operator could not confirm QR then. No new live QR result is inferred from fixture tests or user satisfaction with appearance.
+
+Next operator action: deliberately update stopped/backed-up installation with 1.6.3 when convenient, confirm connection/destinations and harmless sample. Existing LIVE-007/008/009 and DIST-005 gates include actual native Browse/link/logout, UAC/original-user setup, saved-login sign-in without opening browser, delayed network/real-media catch-up, startup opt-out/own uninstall cleanup and independent clean-PC verification. No forced reboot or account operations while operator works.
+
+Windows may delay/disable startup; saved link may expire; bounded unavailable history/retries can remain unresolved and require resend. Permanent backup location/schedule, signing and real volumes remain unconfirmed. Team manual checksum/register updates continue. Schema5 downgrade to1.4 needs matching pre-v5 consistent snapshot and retained original attachments in a separate stopped location. Prior [security review](testing/SECURITY_TEST_REPORT_2026-10-30.md) retains host-trust, buffering, malicious-file and storage-race limits. Dated task/release reports remain historical evidence.
+
+2 November2026 distribution housekeeping: user requested removal of obsolete dist installers. Deleted10 superseded installer EXEs (1.0.0 through1.6.2) and their10 checksums, freeing285.7MiB. Kept current1.6.3 EXE, matching checksum, build-report.json and READ_ME_FIRST.txt; current EXE hash matches build report. Older artifact-retention statements in dated reports are historical. No source/runtime or operator data changed.
+
+
+
+## 2 November installed connection repair — verified
+
+TASK-029 COMPLETED. A private Edge orphan had a reused parent PID belonging to a newer unrelated process. Helper now checks creation-time chronology at initial and held-handle recheck.173 native, full hidden UI/security, new compiled parent-policy check, clean5,286 installed hashes/39 current assets, isolated final installer lifecycle and quiet normal launcher pass.
+
+Host Edge then exited0/relaunched before Puppeteer attached; isolated Chrome QR passed. Backed up operator configuration, gracefully stopped collector, explicitly set installed Chrome, recovered only exact orphans and restarted no-open. No saved login deleted or account unlinked. Actual installed1.6.3 and operator panel report ready. Real new PDF saved, repeated PDF duplicate, two JPEG photos saved; expected flat folder, bytes/hash and ZoneId3 verified without semantic content review. Graceful --background restart reconnects saved login without QR. Final4 saved/1 duplicate/0 failed/0 pending, startup enabled/registered. Collector left running.
+
+Current working operator remains repaired1.6.3; no automatic production reinstall.1.6.4 packages permanent parent-PID correction. Regular dist/WhatsappDownloader-Setup-1.6.4-x64.exe29,945,451 bytes, SHA-256c33620cb991e1920f3d5f2ce42a08075d70578b4e311da57992d16946f5c553b; checksum/build report verified. Prior1.6.3 installer removed from dist after validation to keep only latest per user preference. [Connection/release verification](testing/CONNECTION_RECOVERY_2026-11-02.md). Exact Edge host trigger not established; security settings/global browser defaults unchanged.
+
+Current-PC live collection/duplicate/background saved-session restart passed, allowing a controlled operator rollout based on this evidence. Real Windows sign-in/UAC/original-user setup, native Browse and independent-PC acceptance remain; broad production certification not implied. Next: pilot1.6.4 on one staff machine before wider installation, verify connect and harmless sample. Do not interrupt current collector merely to apply the installer while operator works.

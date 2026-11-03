@@ -1,0 +1,26 @@
+{
+  "name": "whatsapp-downloader",
+  "version": "1.6.4",
+  "private": true,
+  "description": "A local WhatsApp attachment inbox with a separate folder for every client group.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "demo": "node src/main.js --demo",
+    "test": "node --test",
+    "test:ui": "node scripts/verify-control-panel.js",
+    "check:docs": "node scripts/check-documentation.js",
+    "build:windows": "powershell.exe -NoProfile -File scripts/build-windows-installer.ps1"
+  },
+  "dependencies": {
+    "mime-types": "3.0.2",
+    "qrcode": "1.5.4",
+    "whatsapp-web.js": "1.34.7"
+  },
+  "overrides": {
+    "puppeteer": "25.16.0"
+  }
+}

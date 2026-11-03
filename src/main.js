@@ -1,0 +1,152 @@
+import path from "node:path";
+import fs from "node:fs";
+import { execFile } from "node:child_process";
+import { readConfiguration, projectFolder } from "./configuration.js";
+import { DownloadStore } from "./storage/download-store.js";
+import { AttachmentDownloader } from "./services/attachment-downloader.js";
+import { HistoryRecovery } from "./services/history-recovery.js";
+import { WhatsAppConnection } from "./whatsapp/whatsapp-connection.js";
+import { DemoConnection } from "./whatsapp/demo-connection.js";
+import { createControlServer } from "./server/control-server.js";
+import { readStartupOptions } from "./startup-options.js";
+import { prepareFolderPicker } from "./server/folder-chooser.js";
+import { HistoricalImports } from "./services/historical-imports.js";
+import { AutomaticConnection } from "./services/automatic-connection.js";
+import { MediaRetries } from "./services/media-retries.js";
+import { WindowsStartup, canManageWindowsStartup } from "./windows/windows-startup.js";
+
+const startupOptions = readStartupOptions();
+const configuration = readConfiguration({
+  demo: startupOptions.demo,
+  dataRoot: startupOptions.dataRoot,
+});
+const launcherPath = path.join(projectFolder, "InboxLauncher.exe");
+const windowsStartup = new WindowsStartup({ launcherPath, stateFolder: configuration.stateFolder,
+  available: canManageWindowsStartup({ configuration, launcherPath }),
+});
+if (startupOptions.configureStartup) {
+  if (!windowsStartup.available) throw new Error("Startup setup is available only in the installed normal app.");
+  await windowsStartup.initialize();
+  if (windowsStartup.status.error || windowsStartup.status.enabled !== windowsStartup.status.registered) process.exit(1);
+  process.exit(0);
+}
+const lockPath = path.join(configuration.stateFolder, "instance.lock");
+try {
+  const oldProcessId = Number(fs.readFileSync(lockPath, "utf8"));
+  if (Number.isInteger(oldProcessId) && oldProcessId > 0) {
+    try {
+      process.kill(oldProcessId, 0);
+      throw new Error(
+        "The inbox is already running. Open its existing control panel.",
+      );
+    } catch (error) {
+      if (error.code !== "ESRCH") throw error;
+    }
+  }
+  fs.unlinkSync(lockPath);
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
+fs.writeFileSync(lockPath, String(process.pid), { flag: "wx" });
+process.on("exit", () => {
+  try {
+    fs.unlinkSync(lockPath);
+  } catch {}
+});
+await windowsStartup.initialize();
+if (startupOptions.background && windowsStartup.available && !windowsStartup.status.enabled) process.exit(0);
+
+if (process.platform === "win32") void prepareFolderPicker(configuration).catch(() => {
+  console.error("Folder picker preparation failed. Typed folder paths remain available.");
+});
+
+const store = new DownloadStore(
+  path.join(configuration.stateFolder, "inbox.sqlite"),
+);
+const source = configuration.demo
+  ? new DemoConnection()
+  : new WhatsAppConnection(configuration);
+const downloader = new AttachmentDownloader({ store, source, configuration });
+const recovery = new HistoryRecovery({
+  store,
+  source,
+  downloader,
+  configuration,
+});
+const historyImports = new HistoricalImports({ store, source, downloader, configuration });
+const automaticConnection = new AutomaticConnection({ source });
+const mediaRetries = new MediaRetries({ store, source, downloader, configuration });
+source.on("message", (message) => {
+  try {
+    downloader.receive(message);
+  } catch (error) {
+    console.error("Could not queue attachment:", error.message);
+  }
+});
+source.on("ready", () => {
+  void downloader.kick();
+  void recovery.run();
+  void historyImports.run();
+  mediaRetries.check();
+});
+source.on("status", (status) => console.log(`[WhatsApp] ${status.detail}`));
+const server = createControlServer({
+  store,
+  source,
+  downloader,
+  recovery,
+  historyImports,
+  configuration,
+  publicFolder: path.join(projectFolder, "public"),
+  shutdown,
+  automaticConnection,
+  windowsStartup,
+});
+const dashboardUrl = `http://127.0.0.1:${configuration.port}`;
+server.listen(configuration.port, "127.0.0.1", () => {
+  recovery.start();
+  historyImports.start();
+  mediaRetries.start();
+  console.log(
+    `\nWhatsapp downloader${configuration.demo ? " — DEMO (no real WhatsApp QR)" : ""}\nControl panel: ${dashboardUrl}\nClient destinations are shown in the control panel.\nLeave the collector running for automatic downloads. Stop it from the control panel or press Ctrl+C here.\n`,
+  );
+  if (startupOptions.openBrowser && process.platform === "win32") {
+    execFile("explorer.exe", [dashboardUrl], () => {});
+  }
+  void automaticConnection.start(!configuration.demo && fs.existsSync(path.join(configuration.stateFolder, "session", "session")));
+});
+server.on("error", async (error) => {
+  console.error(`Cannot open the control panel: ${error.message}`);
+  await shutdown(1);
+});
+
+let stopping = false;
+async function shutdown(exitCode = 0) {
+  if (stopping) return;
+  stopping = true;
+  automaticConnection.suspend();
+  mediaRetries.stop();
+  console.log("Stopping the inbox…");
+  server.close();
+  server.closeIdleConnections();
+  // Closing WhatsApp also interrupts a download that is waiting on the network.
+  const downloadShutdown = downloader.stop();
+  const recoveryShutdown = recovery.stop();
+  const importShutdown = historyImports.stop();
+  await source.stop();
+  await automaticConnection.stop();
+  await recoveryShutdown;
+  await importShutdown;
+  await downloadShutdown;
+  store.close();
+  server.closeAllConnections();
+  // All accepted work is durable and workers are stopped. Do not let library
+  // timers or an inherited console input handle keep the installed collector alive.
+  process.exit(exitCode);
+}
+process.on("SIGINT", () => {
+  void shutdown();
+});
+process.on("SIGTERM", () => {
+  void shutdown();
+});

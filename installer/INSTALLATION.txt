@@ -1,0 +1,58 @@
+Whatsapp downloader 1.6.4 - Windows installer candidate
+
+INSTALL AND START
+New installations default to C:\Program Files\Whatsapp downloader on a normal
+C-drive Windows installation. Administrator approval is needed. A per-user
+fallback remains available to a coordinator using /CURRENTUSER explicitly.
+
+To change an older program's location or installation scope, stop and uninstall
+that program first, then install here. Saved login, settings, records and client
+files are retained. Do not run two versions against the same operational data.
+
+Setup asks whether you allow silent background startup after Windows sign-in.
+Select that checkbox to enable it. The choice is applied as the original Windows
+user; you can change it later on Overview. Silent QA installs never register the
+operator's startup entry.
+
+Use the normal Whatsapp downloader shortcut. Edge or Chrome must be installed
+and permitted to run. The browser is only the control panel: the collector runs
+separately. With startup enabled, you do not need to open either the browser or
+the shortcut each morning. Windows sign-in, a valid saved WhatsApp login and
+internet are needed. Windows may delay or block startup apps.
+
+Connect WhatsApp, link if needed, refresh groups and assign each its own folder.
+Live files go directly there; explicit historical files use a child folder named
+for the selected message dates. Choose at most 91 inclusive days from any start.
+
+OFFICE CLOSURE AND MISSING MEDIA
+Leave groups Monitoring when shutting down. Stop/offline is not Pause. Recovery
+checks bounded available history from retained checkpoints after reconnecting.
+Temporary media failures get bounded delayed retries; Activity shows scheduled
+retries and unresolved files. Older unclassified failures need an explicit Retry.
+Deleted, expired or unexposed WhatsApp history/media cannot be guaranteed; ask the
+sender to resend when needed. Identity, size and path checks remain enforced.
+
+STOP, UPDATES AND PRIVATE DATA
+Closing the browser does not stop collection. Use Stop inbox to end this run.
+Future Windows sign-in startup stays enabled until you turn that setting off.
+Start Inbox.cmd is a visible diagnostic launcher; normal shortcuts are quiet.
+
+The program goes in Program Files; writable private data remains here:
+  %LOCALAPPDATA%\ClientInvoiceInbox\
+This older internal name is retained so upgrades reuse existing data. Never
+circulate that folder, a linked session, QR code or client documents. Share only
+the clean installer and its checksum.
+
+Stop before updating, uninstalling or backing up. Back up the complete private
+folder and assigned client folders while stopped. Verify the approved installer
+checksum. Uninstall removes program files, shortcuts and only this installation's
+matching current-user startup entry. Other profiles manage their own entries.
+Private data survives uninstall. Schema-5 downgrade requires matching pre-v5 data.
+
+Unsigned pilot candidate: actual sign-in, account linking, native dialogs and real
+history/media availability need operator verification. The app never sends
+WhatsApp messages or executes downloaded attachments.
+
+Packaging: Inno Setup https://jrsoftware.org/
+Node notices: runtime\LICENSE.txt. Dependency licenses remain in node_modules;
+THIRD_PARTY_NOTICES.json lists bundled packages.

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="inbox-token" content="{{ACCESS_TOKEN}}" /><title>Download activity · Whatsapp downloader</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml" /><link rel="stylesheet" href="/styles.css" /><script src="/control-panel.js" defer></script><script src="/activity.js" defer></script></head>
+<body>    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Whatsapp downloader home"
+        ><span class="brand-mark"><img src="/logo.svg" width="40" height="40" alt="" /></span
+        ><span>Whatsapp<br /><strong>downloader</strong></span></a
+      >
+      <div class="sidebar-label">YOUR WORKSPACE</div>
+      <a class="nav-item" href="/"><span>▦</span> Overview</a>
+      <a class="nav-item" href="/#clients"><span>▤</span> Client groups</a>
+      <a class="nav-item active" href="/activity"><span>↻</span> Download activity</a>
+      <div class="local-note">
+        <span class="small-dot"></span> Runs on this computer
+        <p>Your files and login session are stored locally.</p>
+      </div>
+    </aside>
+<main><header><div><div class="eyebrow">THE PAPER TRAIL</div><h1>Download activity</h1><p class="subtitle">Saved files, skipped duplicates and downloads needing attention.</p></div><a class="secondary page-link" href="/">← Overview</a></header>
+<div id="feedback" role="status" aria-live="polite" hidden></div>
+<p id="activity-connection" role="status"></p>      <section id="activity" class="panel activity-panel">
+        <div class="panel-heading">
+          <div>
+            <div class="section-kicker">THE PAPER TRAIL</div>
+            <h2>Recent files</h2>
+          </div>
+          <span class="live-label"
+            ><span class="small-dot"></span> Updates automatically</span
+          >
+        </div>
+        <label class="activity-filter-label">Show files<select id="activity-filter"><option value="">All recent files</option><option value="failed">Needs attention &amp; scheduled retries</option><option value="pending">Waiting in queue</option><option value="saved">Saved</option><option value="duplicate">Duplicates</option></select></label>
+        <div id="activity-empty" class="empty-state">
+          <span class="empty-icon">⇩</span>
+          <h3>No files in this view.</h3>
+          <p>
+            Try another status, or enable a client group to collect new attachments.
+          </p>
+        </div>
+        <div class="table-wrap" id="activity-table" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th>FILE / MESSAGE</th>
+                <th>CLIENT</th>
+                <th>RECEIVED</th>
+                <th>STATUS</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="download-rows"></tbody>
+          </table>
+        </div>
+        <p class="activity-footnote">
+          Showing the latest 100 matching attachments. The full record stays in the local
+          database.
+        </p>
+      </section>
+</main></body></html>

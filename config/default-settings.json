@@ -1,0 +1,14 @@
+{
+  "port": 3210,
+  "downloadFolder": "downloads",
+  "timeZone": "Asia/Kolkata",
+  "browserExecutable": "",
+  "maximumDownloadAttempts": 3,
+  "retryDelaySeconds": 5,
+  "maximumFileSizeMegabytes": 200,
+  "recoveryIntervalSeconds": 300,
+  "maximumRecoveryMessages": 2000,
+  "maximumHistoryImportMessages": 10000,
+  "automaticRetryDelayMinutes": 5,
+  "maximumAutomaticRetryCycles": 8
+}

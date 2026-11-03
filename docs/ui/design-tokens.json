@@ -1,0 +1,12 @@
+{
+  "status": "Existing visual system retained; no branding approval implied",
+  "fontFamily": "Segoe UI, Arial, sans-serif",
+  "colors": {
+    "primary": "#236856",
+    "background": "#f6f8f7",
+    "text": "#233c39",
+    "border": "#e2e9e5"
+  },
+  "spacingStepsPx": [4, 8, 12, 16, 24, 32],
+  "breakpointsPx": { "narrow": 760, "compact": 1150, "wideSpacing": 1500 }
+}

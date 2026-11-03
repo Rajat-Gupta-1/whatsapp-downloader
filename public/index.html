@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="inbox-token" content="{{ACCESS_TOKEN}}" />
+    <title>Whatsapp downloader</title>
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/control-panel.js" defer></script>
+    <script src="/date-range-calendar.js" defer></script>
+    <script src="/searchable-group-picker.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Whatsapp downloader home"
+        ><span class="brand-mark"><img src="/logo.svg" width="40" height="40" alt="" /></span
+        ><span>Whatsapp<br /><strong>downloader</strong></span></a
+      >
+      <div class="sidebar-label">YOUR WORKSPACE</div>
+      <a class="nav-item active" href="/"><span>▦</span> Overview</a>
+      <a class="nav-item" href="#clients"><span>▤</span> Client groups</a>
+      <a class="nav-item" href="/activity"><span>↻</span> Download activity</a>
+      <div class="local-note">
+        <span class="small-dot"></span> Runs on this computer
+        <p>Your files and login session are stored locally.</p>
+      </div>
+    </aside>
+    <main id="overview">
+      <header>
+        <div>
+          <div class="eyebrow">A LITTLE LESS ADMIN</div>
+          <h1>Every file. In its place.</h1>
+          <p class="subtitle">
+            An organised inbox for the files your clients share on WhatsApp.
+          </p>
+        </div>
+        <div class="group-controls"><a href="/activity" class="secondary page-link">Download activity →</a><a href="/team-guide" class="secondary page-link">Help &amp; updates</a><button id="stop-inbox" class="secondary" type="button" hidden>Stop inbox</button></div>
+      </header>
+      <div id="demo-banner" class="notice" hidden>
+        Demo workspace · Fictional groups and sample files. Your WhatsApp
+        account is not connected. No WhatsApp QR code is generated in Demo. Open the normal Whatsapp downloader shortcut to connect.
+      </div>
+      <div id="feedback" role="status" aria-live="polite" hidden></div>
+      <section class="connection-card" aria-labelledby="connection-title">
+        <div class="connection-icon">↗</div>
+        <div class="connection-copy">
+          <div class="section-kicker">WHATSAPP CONNECTION</div>
+          <h2 id="connection-title">Ready when you are</h2>
+          <p id="connection-detail">Connect WhatsApp to begin.</p>
+        </div>
+        <button id="connect-button" class="primary">
+          Connect WhatsApp <span>→</span>
+        </button>
+        <button id="unlink-account" type="button" class="secondary" hidden>Unlink WhatsApp</button>
+        <div id="qr-container" hidden>
+          <img
+            id="qr-code"
+            alt="Scan this QR code in WhatsApp Linked devices"
+          />
+          <p>WhatsApp → Linked devices → Link a device</p>
+        </div>
+      </section>
+      <section class="stats" aria-label="Download summary">
+        <div>
+          <span>Files saved</span><strong id="saved-count">0</strong
+          ><small>Filed in client folders</small>
+        </div>
+        <div>
+          <span>Duplicates skipped</span><strong id="duplicate-count">0</strong
+          ><small>Checked within each group</small>
+        </div>
+        <div>
+          <span>In the queue</span><strong id="pending-count">0</strong
+          ><small>Waiting to be downloaded</small>
+        </div>
+        <div>
+          <span>Needs attention</span><strong id="failed-count">0</strong
+          ><small><a href="/activity">Review download activity</a></small>
+        </div>
+      </section>
+      <section id="clients" class="panel">
+        <div class="panel-heading">
+          <div>
+            <div class="section-kicker">ONE GROUP, ONE DESTINATION</div>
+            <h2>Client groups</h2>
+          </div>
+          <div class="group-controls">
+            <button id="refresh-groups" class="secondary">
+              ↻ &nbsp; Refresh groups
+            </button>
+            <button id="run-recovery" class="secondary">
+              Check missed files
+            </button>
+          </div>
+        </div>
+        <p class="section-description">
+          Choose an existing folder reserved for each group. Changing a destination
+          leaves old files and already queued work in their original folders.
+        </p>
+        <form id="group-form" class="group-form">
+          <div class="group-picker-field">
+            <span id="group-picker-label">WhatsApp group</span>
+            <div id="group-picker" class="group-picker">
+              <button id="group-picker-button" class="secondary picker-button" type="button" aria-haspopup="listbox"
+                aria-expanded="false" aria-controls="group-options" aria-labelledby="group-picker-label group-picker-text">
+                <span id="group-picker-text">Select a client’s WhatsApp group</span><span aria-hidden="true">▾</span>
+              </button>
+              <div id="group-picker-popup" class="group-picker-popup" hidden>
+                <input id="group-search" type="search" placeholder="Search groups…" aria-label="Search WhatsApp groups"
+                  aria-controls="group-options" autocomplete="off" />
+                <div id="group-options" class="picker-options" role="listbox" aria-labelledby="group-picker-label"></div>
+                <p id="group-options-empty" hidden>No matching groups</p>
+              </div>
+            </div>
+            <select id="group-select" hidden aria-hidden="true" tabindex="-1">
+              <option value="">Connect and refresh to find your groups</option>
+            </select>
+          </div>
+          <label
+            >Client name<input
+              id="client-name"
+              placeholder="e.g. ABC Traders"
+              maxlength="100"
+              required
+          /></label>
+          <label class="destination-label">Destination folder
+            <span class="folder-input"><input id="destination-folder" required
+              placeholder="Choose or paste an existing local folder" autocomplete="off" maxlength="2048" />
+              <button id="choose-folder" type="button" class="secondary">Browse…</button></span>
+            <small>Live files go directly here; date-range files get a folder named for the selected dates. Other groups cannot share or overlap this folder.</small>
+          </label>
+          <button class="primary" type="submit">
+            Add client group <span>+</span>
+          </button>
+        </form>
+        <div id="group-list" class="group-list"></div>
+        <div class="folder-root">
+          <span>DEFAULT / LEGACY ROOT</span><code id="download-root"></code>
+        </div>
+      </section>
+      <section id="historical" class="panel">
+        <div class="panel-heading"><div><div class="section-kicker">EXPLICIT DATE-RANGE IMPORT</div>
+          <h2>Download older files</h2></div></div>
+        <p class="section-description">Choose WhatsApp message dates, not invoice dates. Maximum 91 days per request, starting on any day of a month. Both dates are included in
+          <strong id="history-timezone"></strong>. Normal monitoring remains new-files-only.
+          Imports use the group's destination when requested; unavailable files may still be missing.</p>
+        <form id="history-form" class="group-form">
+          <div class="group-picker-field"><span id="history-picker-label">Client group</span><div id="history-picker" class="group-picker">
+ <button id="history-picker-button" type="button" class="secondary picker-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="history-options" aria-labelledby="history-picker-label history-picker-text"><span id="history-picker-text">Select an enabled client group</span><span aria-hidden="true">▾</span></button>
+ <div id="history-picker-popup" class="group-picker-popup" hidden><input id="history-search" type="search" placeholder="Search client groups…" aria-label="Search client groups for older files" aria-controls="history-options" autocomplete="off" /><div id="history-options" class="picker-options" role="listbox" aria-labelledby="history-picker-label"></div><p id="history-options-empty" hidden>No matching groups</p></div></div>
+ <select id="history-group" hidden aria-hidden="true" tabindex="-1"><option value="">Select an enabled client group</option></select></div>
+          <div class="date-range-field"><span>Message date range</span><button id="date-range-button" type="button" class="secondary" aria-haspopup="dialog" aria-controls="date-range-dialog">Choose start and end dates ▦</button><input id="history-start" type="hidden" /><input id="history-end" type="hidden" /></div>
+          <button id="start-history-import" type="submit" class="primary">Download date range</button>
+        </form>
+        <p id="history-limit" class="section-description"></p>
+        <div id="history-jobs" aria-live="polite"></div>
+      </section>
+      <section class="panel continuity-panel" aria-labelledby="continuity-title"><div><div class="section-kicker">READY FOR THE NEXT WORKDAY</div><h2 id="continuity-title">Automatic startup &amp; catch-up</h2><p id="startup-detail" class="section-description">Checking startup settings…</p><label class="startup-toggle"><input id="start-with-windows" type="checkbox" disabled /> Start silently when I sign into Windows</label></div><div><h3>Missed files &amp; temporary failures</h3><p id="recovery-summary" class="section-description"></p><p class="section-description">After reconnecting, the inbox checks enabled groups for files shared while this PC was off. Temporary media failures get scheduled retries. Unavailable history or files remain visible for review.</p><a href="/activity?status=failed">Review unresolved downloads →</a></div></section>
+      <section class="panel" aria-labelledby="duplicates-title">
+        <h2 id="duplicates-title">How duplicates are identified</h2>
+        <ul class="duplicate-rules">
+          <li>The exact WhatsApp message ID prevents the same message being queued twice.</li>
+          <li>Downloaded file bytes are hashed with SHA-256 and compared only with saved files from the same group.</li>
+          <li>The earlier file must still exist and its actual bytes must match the hash; otherwise the new copy is saved.</li>
+          <li>Previous folders for that same group are checked too. Different groups always receive separate copies.</li>
+          <li>Names, invoice numbers and dates do not determine duplicates. Different bytes are retained, even with the same filename.</li>
+          <li>A rescan, compressed photo or edited document can look identical but have different bytes, so it may be saved again. No OCR or visual matching is used.</li>
+        </ul>
+      </section>
+      <footer>
+        <span id="app-version"></span>
+        <span
+          >New attachments + explicit date-range imports · Documents, photos, spreadsheets, audio and
+          video</span
+        ><span>Keep this computer awake and the inbox running.</span>
+      </footer>
+    </main>
+    <dialog id="date-range-dialog" aria-labelledby="range-title" class="date-range-dialog">
+      <div class="range-heading"><div><div class="section-kicker">WHATSAPP MESSAGE DATES</div><h2 id="range-title">Choose dates</h2></div><button id="range-cancel" type="button" class="secondary" aria-label="Cancel date selection">✕</button></div>
+      <p class="section-description">Up to 91 days, including both dates.</p>
+      <div class="range-presets"><button type="button" data-range-days="7">Last 7 days</button><button type="button" data-range-days="30">Last 30 days</button><button type="button" data-range-days="91">Last 91 days</button><button type="button" id="range-reset">Reset</button></div>
+      <div class="calendar-navigation"><button type="button" id="calendar-previous" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg></button><label>Month<select id="calendar-month"></select></label><label>Year<select id="calendar-year"></select></label><button type="button" id="calendar-next" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></button></div>
+      <div id="calendar-months" class="calendar-months"></div>
+      <div class="range-footer"><p id="range-summary" role="status" aria-live="polite"></p><button id="range-apply" type="button" class="primary">Use these dates</button></div>
+    </dialog>
+    <template id="group-template"
+      ><article class="group-row">
+        <div class="client-avatar"></div>
+        <div class="group-info">
+          <h3></h3>
+          <p class="group-name"></p>
+          <code class="group-folder"></code>
+          <p class="group-recovery"></p>
+        </div>
+        <span class="group-status"></span>
+        <div class="group-actions"></div></article
+    ></template>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import os from "node:os";
+import {createRequire} from "node:module";
+import {browserRuntimeOptions} from "../src/whatsapp/whatsapp-connection.js";
+const require = createRequire(import.meta.url);
+const LocalWebCache = require("whatsapp-web.js/src/webCache/LocalWebCache.js");
+test("WhatsApp cache writes to private data rather than Program Files, with bounded browser timeouts", async context => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "inbox-browser-options-"));
+  context.after(() => fs.rmSync(root, {recursive:true,force:true}));
+  const browserExecutable = path.join(root,"fixture-browser.exe"); fs.writeFileSync(browserExecutable, "not executed");
+  const stateFolder = path.join(root,"Operator data",".local");
+  const options = browserRuntimeOptions({stateFolder,browserExecutable});
+  assert.equal(options.webVersionCache.path, path.join(stateFolder,"web-cache"));
+  assert.equal(options.puppeteer.executablePath, browserExecutable);
+  assert.equal(options.puppeteer.timeout, 120000);
+  assert.equal(options.puppeteer.headless,true);
+  const cache = new LocalWebCache(options.webVersionCache);
+  await cache.persist("fixture HTML", "test-version");
+  assert.equal(await cache.resolve("test-version"),"fixture HTML");
+  assert.equal(fs.existsSync(path.join(root,".wwebjs_cache")),false);
+});

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Whatsapp downloader">
+  <rect width="64" height="64" rx="16" fill="#123d35"/>
+  <path d="M22 12h16l7 7v23H22z" fill="#fff8e8"/>
+  <path d="M38 12v9h7" fill="#b8d9c8"/>
+  <path d="M27 26h12M27 31h9" stroke="#397c64" stroke-width="3" stroke-linecap="round"/>
+  <path d="M12 37h12l4 6h8l4-6h12v14H12z" fill="#69cf9b"/>
+  <path d="m27 48 4 4 8-9" fill="none" stroke="#123d35" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
