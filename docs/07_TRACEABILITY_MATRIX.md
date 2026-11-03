@@ -101,3 +101,8 @@ TASK-028 additionally verifies existing PRD-NFR-001/002/005/007 and critical rou
 
 
 TASK-029 maps PRD-FR-001/040/043 and NFR-001 to compiled parent-creation policy regression, full173-result native suite, exact scoped operator orphan recovery and actual installed ready-status verification using explicit Chrome. Same-payload installer lifecycle/clean manifest/tool provenance gate1.6.4 packaging; no broader independent-PC/UAC certification.
+
+
+| PRD-FR-045 | browser-discovery / ConnectionBrowser / API / native CMD entry points | Connection card | WF-001/007/010/011 | 031 | Deterministic discovery/config persistence/API denial fixtures, UI normal Connect plus recovery button, actual packaged CMD fresh/default QR/duplicate/Stop, installer retention | Fixture/current-machine checks; affected staff-PC pilot pending |
+
+TASK-031 also extends FR-001/034/035/040/043. Target-computer screenshots are observed failures, not evidence of completed remediation on that computer.

@@ -222,3 +222,6 @@ flowchart TD
 
 
 1.6.1 WF-007: ordinary setup requests elevation directly (no per-user chooser). Coordinator-only explicit /CURRENTUSER fallback remains. Confirm uninstall record, read and validate prior location, then compare. Absent record permits fresh setup; missing/empty path on a present record produces a distinct repair message. Log the selected branch. Keep genuine scope/folder changes and active-runtime block.
+
+
+1.6.5 WF-001/010/011: fresh Automatic connection resolves installed Chrome first, then Edge; explicit configured path remains authoritative. On error/disconnected, operator chooses a listed browser; API validates enum, installed availability and idle/disconnected state, atomically saves only browserExecutable while preserving other settings, then starts an ordinary connection attempt. Profiles and accepted work retained; QR may require operator linking. Ready/sync/QR/active requests cannot be switched. WF-007 packaged Start Inbox.cmd/Try Demo.cmd now use the same native instance-aware launcher as shortcuts; a duplicate invocation reuses the collector, not a second raw Node start.

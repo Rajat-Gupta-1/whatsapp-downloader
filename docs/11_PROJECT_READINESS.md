@@ -69,3 +69,7 @@ TASK-028 COMPLETED,25 of28 tasks complete.93 existing files reviewed plus1 share
 ## 2 November connection blocker resolved on current computer
 
 TASK-029 COMPLETED,26 of29 tasks complete.173 native/full hidden UI-security/final5,286-file QA lifecycle pass. Actual operator reports connected; new PDF/photo saves, repeated PDF duplicate, expected folder/bytes/hash/ZoneId3 and quiet background saved-login restart verified. Current installation left running; Chrome explicitly selected and config backed up.1.6.4 includes permanent parent-PID fix. Current-PC controlled operator use can proceed based on these verified checks; broad production certification remains NOT READY until outstanding actual Windows sign-in/UAC/native/independent-PC acceptance. No blanket every-scenario guarantee or completion of TASK-012/016/013 inferred.
+
+## 3 November2026 staff browser verification
+
+TASK-031 COMPLETED;28 of31 tasks complete.179 native/full hidden UI, fresh source/bundled default QR, actual packaged CMD duplicate/Stop and final5,288-file isolated QA lifecycle pass.1.6.5 candidate is available; prior1.6.4 staff pilot failed. Readiness remains NOT READY for broad production pending affected-PC QR/sample and existing operator/UAC/sign-in/native gates. See testing/STAFF_BROWSER_VERIFICATION_2026-11-03.md.

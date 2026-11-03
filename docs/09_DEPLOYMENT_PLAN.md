@@ -61,3 +61,7 @@ Use the WhatsappDownloader-Setup-1.6.0-x64.exe candidate and adjacent checksum. 
 
 
 1.6.4 packages parent-PID identity correction; current operator1.6.3 is already working with backed-up explicit Chrome selection and retained saved login. Do not automatically interrupt it. Stop/back up before optional same-folder/scope update; custom browser configuration persists. Pilot updated installer on one staff machine and verify connect/sample before wider rollout. [Connection test evidence](testing/CONNECTION_RECOVERY_2026-11-02.md).
+
+## 1.6.5 staff pilot
+
+Use the regular1.6.5 installer and matching checksum. Stop/back up, retain program folder/scope, then open the normal shortcut and Connect. If needed choose Google Chrome and Use browser & connect. Preserve retained data/session. Confirm affected-PC QR, harmless save/duplicate and reconnect before wider rollout. Current-machine tests are documented in testing/STAFF_BROWSER_VERIFICATION_2026-11-03.md; they do not certify that PC.

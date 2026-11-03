@@ -1,6 +1,6 @@
 # Current project state
 
-Updated **3 November2026** (Asia/Kolkata). Latest unsigned connection-recovery candidate **1.6.4** (retains1.6.3 security fixes), schema **5**, public name **Whatsapp downloader**. [Cleanup review and verification](testing/CODE_CLEANUP_2026-11-01.md), [per-file ledger](testing/CODE_CLEANUP_FILE_REVIEW_2026-11-01.csv), PRD/TRD and TASKS are authoritative. **27 of30 tasks complete; TASK-028/029/030 COMPLETED** against maintenance/fixture acceptance. TASK-012/016 IN PROGRESS; TASK-013 BLOCKED by remaining live/operator/independent-PC gates. Broad production certification **NOT READY**; user considers feature set final.
+Updated **3 November2026** (Asia/Kolkata). Latest unsigned staff-browser recovery candidate **1.6.5** (retains1.6.3 security fixes), schema **5**, public name **Whatsapp downloader**. [Cleanup review and verification](testing/CODE_CLEANUP_2026-11-01.md), [per-file ledger](testing/CODE_CLEANUP_FILE_REVIEW_2026-11-01.csv), PRD/TRD and TASKS are authoritative. **28 of31 tasks complete; TASK-028/029/030/031 COMPLETED** against maintenance/fixture acceptance. TASK-012/016 IN PROGRESS; TASK-013 BLOCKED by remaining live/operator/independent-PC gates. Broad production certification **NOT READY**; user considers feature set final.
 
 ## Current implementation
 
@@ -57,3 +57,13 @@ Current-PC live collection/duplicate/background saved-session restart passed, al
 ## 3 November private source repository
 
 TASK-030 COMPLETED. Private https://github.com/Rajat-Gupta-1/whatsapp-downloader created under the authenticated owner; main uploaded and remote/local initial commit753e5ec493756267a9aa7d58b9a0a5aaba55ce28 matched. Reviewed source/docs/tests/clean defaults only, with145 tracked files; sessions/auth/cache, local config, client attachments/DBs/logs, dependencies/build results/installers excluded. Ignore rules strengthened and source-control instructions/line-ending rules added. Documentation checks pass. No application code, installed operational data or running collector changed; source version/artifact remains1.6.4. No automatic deployment, release upload, collaborators or public access enabled. GitHub CLI authorized by operator; credentials remain outside project.
+
+
+Active TASK-031: staff1.6.4 still fails browser launch0; screenshots also show a duplicate raw CMD start. Confirmed Chrome installed. Working on automatic Chrome selection plus explicit UI choice/persistence, helpful launch errors and native packaged CMD routing. Operator-specific Chrome setting from previous repair did not transfer through installer. No operator collector/session modification in this task. Snapshot recorded in test-results/staff-browser-snapshot.json.
+
+
+## 3 November staff-browser candidate — verified locally
+
+TASK-031 COMPLETED against local fixture/build acceptance. Automatic selection now prefers installed Chrome, then Edge; explicit choices persist. Connection browser selection and actionable launch guidance are available; packaged CMDs use native duplicate-aware launch.179 native tests, full hidden UI/security, fresh source and bundled default QR, actual normal/Demo CMD duplicate/Stop and same-payload isolated QA lifecycle passed.5,288 installed hashes/43 current assets match. No dependency/schema/operator account or data changes.1.6.5 regular installer29,942,259 bytes; SHA-25653a96d69125ae6b9e9c57072fe4b6c98ab172a416974cab7371d814aca4a76a8. Unsigned; tool hashes match previously verified publishers.
+
+[Staff-browser verification](testing/STAFF_BROWSER_VERIFICATION_2026-11-03.md) records evidence and limitations. Prior staff1.6.4 pilot failed; affected-PC1.6.5 QR/sample verification remains pending, not inferred from this machine. Next action: stop/back up and pilot1.6.5 on that computer, using Google Chrome selection if needed. Current operator collector was left untouched. Dist retains latest1.6.5 only after checksum validation. Broad release remains NOT READY pending existing operator/independent-PC gates.

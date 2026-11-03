@@ -78,3 +78,6 @@ Maintenance TASK-028 gates: compare169-test baseline/final; retain compatibility
 
 
 TASK-029 parent-reuse regression: compiled helper compares a known live process with browser timestamps earlier/equal/later; late parent is not an owner, actual earlier/equal parent remains protected. Existing exact profile/foreign/renderer guards retained. No test invokes recovery against operator profiles. Operator-authorized diagnosis/recovery is recorded separately from fixtures; Chrome smoke uses a new temporary profile, prints only QR availability, and never links an account.
+
+
+TASK-031: Chrome+Edge/Edge-only/no-browser/explicit/environment discovery fixtures; settings preservation/reopen/invalid enum/missing browser/active state/unsafe settings rejection; authenticated API/origin/token and disabled live switching; UI selector via normal Connect and explicit recovery button; clean normal packaged CMD reaches QR with no custom executable/environment override; normal/Demo CMD duplicate keeps PID and authenticated Stop exits, no real account linked. Isolated installer hashes/retention and staff-PC QR pilot remain separate gates. File symlink fixture initially hit Windows EPERM; a supported directory-junction invalid-settings fixture now exercises rejection without changing Windows permissions.

@@ -8,48 +8,8 @@ import { discoverGroups } from "./group-discovery.js";
 import { prepareAttachmentMessage } from "./message-media.js";
 import { recoverPrivateBrowser } from "./private-browser-recovery.js";
 
-export function findBrowser(configuredPath = "") {
-  const candidates = configuredPath
-    ? [configuredPath]
-    : [
-        process.env.WHATSAPP_BROWSER_PATH,
-        process.env["PROGRAMFILES(X86)"] &&
-          path.join(
-            process.env["PROGRAMFILES(X86)"],
-            "Microsoft/Edge/Application/msedge.exe",
-          ),
-        process.env.PROGRAMFILES &&
-          path.join(
-            process.env.PROGRAMFILES,
-            "Microsoft/Edge/Application/msedge.exe",
-          ),
-        process.env.PROGRAMFILES &&
-          path.join(
-            process.env.PROGRAMFILES,
-            "Google/Chrome/Application/chrome.exe",
-          ),
-        process.env.LOCALAPPDATA &&
-          path.join(process.env.LOCALAPPDATA, "Microsoft/Edge/Application/msedge.exe"),
-        process.env["PROGRAMFILES(X86)"] &&
-          path.join(process.env["PROGRAMFILES(X86)"], "Google/Chrome/Application/chrome.exe"),
-        process.env.LOCALAPPDATA &&
-          path.join(
-            process.env.LOCALAPPDATA,
-            "Google/Chrome/Application/chrome.exe",
-          ),
-        "/usr/bin/google-chrome",
-        "/usr/bin/chromium",
-        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-      ];
-  const executable = candidates.find(
-    (candidate) => candidate && fs.existsSync(candidate),
-  );
-  if (!executable)
-    throw new Error(
-      "Chrome or Edge was not found. Set browserExecutable in config.json to its executable path.",
-    );
-  return executable;
-}
+import { findBrowser } from "./browser-discovery.js";
+export { findBrowser } from "./browser-discovery.js";
 
 export async function settleWithin(task, milliseconds) {
   let timer;
@@ -159,12 +119,15 @@ export class WhatsAppConnection extends EventEmitter {
   }
 
   describeFailure(error) {
-    const exitCode = this.client?.pupBrowser?.process?.()?.exitCode;
+    const reportedCode = String(error?.message ?? error).match(/\bCode:\s*(\d+)\b/i);
+    const exitCode = this.client?.pupBrowser?.process?.()?.exitCode ?? (reportedCode ? Number(reportedCode[1]) : null);
     if (exitCode === 1260) {
-      return "Windows blocked the WhatsApp browser (exit code 1260). Try launching Start Inbox.cmd directly. If the restriction persists, your administrator must allow the browser to run. No security settings were changed.";
+      return "Windows blocked the WhatsApp browser (exit code 1260). Ask your administrator to permit the selected browser, then retry. No security settings were changed.";
     }
     if (/already running|userDataDir|ProcessSingleton|saved WhatsApp login/.test(String(error?.message ?? error)))
       return "The saved WhatsApp login is in use by another downloader browser. Stop the other copy and retry. If it was closed incorrectly, restart Windows once; your saved files and login do not need to be deleted.";
+    if (exitCode === 0)
+      return "The selected browser closed before WhatsApp could open. Choose Google Chrome or another installed browser below and click Use browser & connect. Your saved files and login have not been deleted.";
     return `WhatsApp could not connect: ${String(error?.message ?? error)}. Check your connection and browser, then click Connect WhatsApp to retry.`;
   }
 

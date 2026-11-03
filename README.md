@@ -67,3 +67,6 @@ Native tests and hidden UI checks use isolated temporary fixtures; they do not r
 
 
 Latest1.6.4 [connection recovery verification](docs/testing/CONNECTION_RECOVERY_2026-11-02.md) records fixed parent PID ownership, current-PC live samples/duplicates/background reconnect and installer checks. Operator browser overrides persist; selecting Chrome repaired this host Edge launch issue without deleting saved login. Pilot on one staff machine before wider rollout.
+
+
+1.6.5 staff connection fix: Automatic now prefers installed Chrome, then Edge. Explicit configured paths are respected. When disconnected/error, choose a browser on the connection card and use Connect or Use browser & connect; the choice is saved without deleting login or client files. Packaged command files reopen the native collector instead of starting a duplicate Node process. Use the normal Start menu shortcut. A current-machine fresh default QR test does not certify another staff PC; pilot there before broader rollout.

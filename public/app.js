@@ -19,6 +19,27 @@ let lastHistoryJobs = "";
 let suggestedDestination = false;
 let manuallyChosenDestination = false;
 let suggestionRequest = 0;
+let lastBrowserChoices = "";
+
+function renderConnectionBrowser(browser) {
+  element("connection-browser-controls").hidden = !browser;
+  if (!browser) return;
+  const select = element("connection-browser");
+  const signature = JSON.stringify(browser.choices);
+  if (signature !== lastBrowserChoices) {
+    lastBrowserChoices = signature;
+    select.replaceChildren(...browser.choices.map(choice => {
+      const option = new Option(choice.label, choice.id);
+      option.disabled = Boolean(choice.disabled);
+      return option;
+    }));
+    select.value = browser.selected;
+  } else if (document.activeElement !== select && !browser.canChange) {
+    select.value = browser.selected;
+  }
+  select.disabled = !browser.canChange;
+  element("apply-connection-browser").disabled = !browser.canChange;
+}
 
 function editGroup(group) {
   element("group-search").value = "";
@@ -174,6 +195,7 @@ async function refresh() {
   try {
     const state = await api("state?view=overview");
     currentState = state;
+    renderConnectionBrowser(state.connectionBrowser);
     const startup = state.windowsStartup || { available: false, detail: "Available in the installed normal app." };
     element("start-with-windows").disabled = !startup.available;
     element("start-with-windows").checked = Boolean(startup.enabled && startup.registered);
@@ -235,8 +257,19 @@ async function refresh() {
 }
 
 element("connect-button").addEventListener("click", () =>
-  perform(() => api("connect", {})),
+  perform(() => {
+    const browser = currentState?.connectionBrowser;
+    const selected = element("connection-browser").value;
+    return browser?.canChange && selected && selected !== browser.selected
+      ? api("app/browser", { browser: selected }) : api("connect", {});
+  }),
 );
+element("apply-connection-browser").addEventListener("click", async () => {
+  const button = element("apply-connection-browser");
+  button.disabled = true;
+  await perform(() => api("app/browser", { browser: element("connection-browser").value }),
+    "Browser choice saved. Connecting WhatsApp; link only if a QR code is requested.");
+});
 element("refresh-groups").addEventListener("click", () =>
   perform(
     () => api("groups/refresh", {}),

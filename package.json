@@ -1,6 +1,6 @@
 {
   "name": "whatsapp-downloader",
-  "version": "1.6.4",
+  "version": "1.6.5",
   "private": true,
   "description": "A local WhatsApp attachment inbox with a separate folder for every client group.",
   "type": "module",

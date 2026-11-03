@@ -54,6 +54,11 @@
           Connect WhatsApp <span>→</span>
         </button>
         <button id="unlink-account" type="button" class="secondary" hidden>Unlink WhatsApp</button>
+        <div id="connection-browser-controls" class="connection-browser-controls" hidden>
+          <label>Connection browser<select id="connection-browser" aria-describedby="connection-browser-help"></select></label>
+          <button id="apply-connection-browser" type="button" class="secondary">Use browser &amp; connect</button>
+          <p id="connection-browser-help">Automatic prefers installed Google Chrome, then Microsoft Edge. Change browsers while disconnected; a different browser may ask for QR linking. Saved files are retained.</p>
+        </div>
         <div id="qr-container" hidden>
           <img
             id="qr-code"

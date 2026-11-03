@@ -132,3 +132,6 @@ Overview contains connection/totals/groups/date imports/duplicate guidance and n
 ## Current 1.6 presentation
 
 ADR-014 supersedes optional manual dates and QR troubleshooting-card placement. Both group fields share the searchable picker; history includes disabled paused choices. Remove the QR-help card, preserve the unresolved link and place continuity immediately above duplicates. Calendar uses centered SVG arrows, calendar-only selection and compact heights at1366x600/390x640, with accessible overflow fallback for unusually small windows. Public name Whatsapp downloader. Setup asks unchecked background permission; dashboard shows resulting status/opt-out.
+
+
+1.6.5 connection card: Connection browser selector lists Automatic (Chrome first), detected Chrome/Edge, and a disabled Custom label for an existing custom path. No executable paths shown. Selection and Use browser & connect are disabled during ready/connecting/syncing/QR/unlinking or active attempts; they are available while disconnected/error. Normal Connect applies a changed selection too. Show a short retained-login/possible QR linking explanation. Code0 errors point to these controls. Mobile controls wrap without horizontal overflow. Demo normally hides these controls; hidden UI tests inject fictional browser choices only.

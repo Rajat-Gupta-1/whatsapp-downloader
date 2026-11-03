@@ -62,3 +62,6 @@ Latest 31 October authority: 91 inclusive days from any start date supersedes ca
 
 
 1.6.4 parent ownership uses process identity and chronology, not PID existence alone: a process created after the private browser is a reused PID, not its parent. Preserve fail-closed behavior when metadata is inaccessible and recheck exact browser creation identity/profile while holding its process handle.
+
+
+1.6.5 staff connection authority: Automatic prefers installed Chrome then Edge; respect explicit configured paths. Browser changes via HTTP accept only validated installed-browser IDs, persist only browserExecutable atomically, and are refused during live/syncing/QR/active attempts. Never solve launch errors by deleting login or bypassing browser/Windows security. Packaged CMDs use the native duplicate-aware launcher; source development entry points remain compatible.

@@ -1,4 +1,4 @@
-Whatsapp downloader 1.6.4 - Windows installer candidate
+Whatsapp downloader 1.6.5 - Windows installer candidate
 
 INSTALL AND START
 New installations default to C:\Program Files\Whatsapp downloader on a normal
@@ -56,3 +56,9 @@ WhatsApp messages or executes downloaded attachments.
 Packaging: Inno Setup https://jrsoftware.org/
 Node notices: runtime\LICENSE.txt. Dependency licenses remain in node_modules;
 THIRD_PARTY_NOTICES.json lists bundled packages.
+
+CONNECTION BROWSER
+Automatic prefers Google Chrome when installed, then Microsoft Edge.
+If a browser exits before connecting, select a browser on the connection card
+and click Use browser & connect. This saves the choice for future starts.
+Open the Start menu shortcut or Start Inbox.cmd; both reopen an existing inbox.

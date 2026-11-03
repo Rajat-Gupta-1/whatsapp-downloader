@@ -1,5 +1,12 @@
 # Changelog
 
+## Staff-browser recovery candidate —1.6.5,3 November2026
+
+- Prefer installed Chrome automatically; preserve explicit browser settings and add guarded browser choice/save/reconnect.
+- Explain launch failures and use native duplicate-aware launch for installed CMDs.
+-179 native checks, hidden UI/security, fresh bundled QR and isolated installer lifecycle pass locally. Affected staff-PC pilot remains pending. No schema/dependency or operator-data changes.
+
+
 ## Connection-recovery candidate —1.6.4,2 November2026
 
 - Correct orphan ownership when Windows reuses an exited parent PID: a newer process cannot own an older private browser. Preserve exact-profile/held-handle/fail-closed checks.

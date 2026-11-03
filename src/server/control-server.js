@@ -12,6 +12,7 @@ import { groupDestination, inspectFolder, validateGroupDestination } from "../st
 import { chooseClientFolder } from "./folder-chooser.js";
 import { suggestedClientFolder } from "./default-client-folders.js";
 import { localCalendarDate, maximumImportDays } from "../services/import-date-range.js";
+import { ConnectionBrowser } from "./connection-browser.js";
 
 async function readJson(request) {
   if (String(request.headers["content-type"] || "").split(";")[0].trim().toLowerCase() !== "application/json")
@@ -44,9 +45,11 @@ export function createControlServer({
   shutdown,
   automaticConnection,
   windowsStartup,
+  connectionBrowser,
 }) {
   const applicationVersion = JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version;
   const selectFolder = folderChooser || (() => chooseClientFolder(configuration));
+  const browserSelection = connectionBrowser || new ConnectionBrowser({ configuration, source });
   const accessToken = randomBytes(32).toString("hex");
   let discoveredGroups = [];
   let choosingFolder = false;
@@ -119,6 +122,7 @@ export function createControlServer({
         const destinations = new Map(groups.map((group) => [group.groupId, group.destinationPath]));
         return json(200, {
           connection: source.status,
+          connectionBrowser: browserSelection.state(),
           applicationVersion,
           canStop: typeof shutdown === "function",
           windowsStartup: windowsStartup?.status || { available: false, enabled: false, registered: false,
@@ -144,6 +148,14 @@ export function createControlServer({
       if (request.method !== "POST")
         return json(404, { error: "Action not found." });
       const body = await readJson(request);
+      if (url.pathname === "/api/app/browser") {
+        browserSelection.select(body.browser);
+        // Selection is permitted only before a connection attempt starts.
+        // Changing this one setting never logs out or removes a saved profile.
+        void (automaticConnection ? automaticConnection.resume() : source.connect())
+          .catch(error => console.error("Browser connection could not finish:", error.message));
+        return json(202, { ok: true });
+      }
       if (url.pathname === "/api/app/startup") {
         if (!windowsStartup) throw new Error("Windows startup is unavailable in this panel.");
         if (typeof body.enabled !== "boolean") throw new Error("Choose true or false for automatic startup.");

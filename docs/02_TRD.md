@@ -194,3 +194,12 @@ TASK-028/PRD-NFR-002: public/control-panel.js owns identical authenticated fetch
 
 
 1.6.4 private browser recovery corrects parent PID reuse: a parent must exist and have creation time no later than the browser. Re-read browser identity and parent chronology while holding target handle before termination; access/metadata uncertainty never authorizes closing. Native parent self-check covers earlier/equal/newer timestamps. Operator-specific browserExecutable remains supported and survives upgrades; global browser defaults unchanged.
+
+
+## 36. Staff browser selection and installed entry points1.6.5
+
+ADR-015/PRD-FR-045: browser-discovery.js owns installed Chrome/Edge enumeration, explicit path/environment precedence and Chrome-first automatic selection. Existing findBrowser export remains compatible. connection-browser.js owns state/validated enum selection and atomic private config.json updates, preserving unknown settings and never accepting arbitrary executable paths via HTTP. /api/app/browser retains host/origin/token/JSON checks; source must be disconnected/error with no connectionTask, closed/unlinking false. Only then save the discovered executable path (empty for Automatic), update the shared configuration object and trigger ordinary reconnect. Active connections/QR/sync remain untouched. No profile deletion, account unlink, automatic security-policy workaround or schema/dependency change.
+
+Overview exposes non-path browser IDs/labels and a selector; normal Connect respects a changed draft selection, Use browser & connect explicitly saves/retries. Code0 browser exits and Windows1260 blocks have separate actionable wording. Packaged CMDs delegate to the existing native mutex/launcher; source development CMD behavior is retained. Native duplicate-aware launcher remains the Start menu target. Both CMD entry points are tested in isolated data with actual CMD/native runtime, including a fresh normal default QR without custom path/environment override and duplicate PID preservation.
+
+Important rollout distinction: previous1.6.4 fixed parent-PID recovery only; the working operator's explicit Chrome choice was local configuration and was not shipped to staff.1.6.5 changes portable default selection and offers explicit UI recovery. Target staff-PC QR remains operator acceptance, separate from same-machine fresh-profile tests.

@@ -46,6 +46,8 @@ source.on("message", (message) => downloader.receive(message));
 configuration.suggestedClientFolderRoot = path.join(root, "Fixture Downloads");
   fs.mkdirSync(configuration.suggestedClientFolderRoot);
 let shutdownCalls = 0;
+let chosenBrowser = "auto";
+let browserChoiceCalls = 0;
 const startupStatus = { available: true, enabled: false, registered: false, detail: "Fixture startup off" };
 const server = createControlServer({
   store,
@@ -55,6 +57,10 @@ const server = createControlServer({
   historyImports,
   folderChooser: async () => selectedFolders[0],
   shutdown: async () => { shutdownCalls++; },
+  connectionBrowser: {
+    state() { return { selected: chosenBrowser, choices: [{ id: "auto", label: "Automatic (Chrome first)" }, { id: "chrome", label: "Google Chrome" }], canChange: ["error", "disconnected"].includes(source.status.state) }; },
+    select(id) { if (id !== "chrome") throw new Error("Choose the fixture browser."); chosenBrowser = id; browserChoiceCalls++; },
+  },
   windowsStartup: { status: startupStatus, async setEnabled(enabled) { startupStatus.enabled = enabled; startupStatus.registered = enabled; startupStatus.detail = enabled ? "Fixture starts silently after sign-in" : "Fixture startup off"; } },
   configuration,
   publicFolder: path.join(projectFolder, "public"),
@@ -111,12 +117,18 @@ try {
   assert.equal((await page.goto(`http://127.0.0.1:${port}/team-guide`)).status(), 200);
   await page.goto(`http://127.0.0.1:${port}`, {waitUntil: "networkidle0"});
   currentCheck = "connecting the fictional account";
-  if (initial.connection.state !== "ready") await page.click("#connect-button");
+  if (initial.connection.state !== "ready") {
+    await page.select("#connection-browser", "chrome");
+    await page.click("#connect-button");
+  }
   await page.waitForFunction(
     () =>
       document.getElementById("connection-title").textContent ===
       "Connected and listening",
   );
+  assert.equal(browserChoiceCalls, 1);
+  assert.equal(await page.$eval("#connection-browser", select => select.value), "chrome");
+  assert.equal(await page.$eval("#connection-browser", select => select.disabled), true);
   await page.click("#refresh-groups");
   await page.waitForFunction(
     () => document.getElementById("group-select").options.length === 3,
@@ -368,6 +380,11 @@ try {
     console.log("SEC-UI-001/002 passed: external labels, filenames and errors remain literal text; no injected elements or script execution.");
   }
   currentCheck = "unlinking fictional group and account";
+  source.status = { state: "error", detail: "Fixture browser launch exited with code 0", qrCode: null };
+  await page.waitForFunction(() => !document.getElementById("apply-connection-browser").disabled);
+  await page.click("#apply-connection-browser");
+  await page.waitForFunction(() => document.getElementById("connection-title").textContent === "Connected and listening");
+  assert.equal(browserChoiceCalls, 2);
   page.on("dialog", dialog => dialog.accept());
   await page.locator(".group-row:first-child .group-actions button:nth-last-child(2)").click();
   await page.waitForFunction(() => document.querySelectorAll(".group-row").length === 1);
