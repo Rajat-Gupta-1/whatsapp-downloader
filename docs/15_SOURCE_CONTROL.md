@@ -21,3 +21,8 @@ Read AGENTS.md, TASKS.md and docs/06_CURRENT_STATE.md before changing code. Foll
 Git author identity is configured locally for this checkout using the owner's GitHub handle and GitHub noreply email. GitHub CLI authentication is separate from repository files; no access token is stored in this project or committed.
 
 The source startup procedure remains in README.md. A fresh checkout needs a new local config.json from clean defaults and independent account linking. Never seed another computer with an operator's linked session.
+
+
+## Setup verification — 3 November 2026
+
+Initial import753e5ec493756267a9aa7d58b9a0a5aaba55ce28 was pushed and local/remote main matched. GitHub reported PRIVATE visibility and main as default branch. 145 files were reviewed/tracked; excluded operational paths were absent. Documentation checks passed. Follow-up documentation commits record this evidence; Git history is authoritative for later revisions. No runtime behavior changed and no release installer uploaded.

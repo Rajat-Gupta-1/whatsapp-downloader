@@ -35,7 +35,7 @@ Scope approved 28 October 2026. All estimates below are engineering estimates, n
 | TASK-027 | Diagnose setup location block and make elevation default | Packaging QA | P0 | COMPLETED | 026 | M |
 | TASK-028 | File-by-file code cleanup and regression verification | Maintenance | P1 | COMPLETED | 027 | L |
 | TASK-029 | Reused-parent PID recovery and installed connection repair | Reliability/Packaging | P0 | COMPLETED | 028 | M |
-| TASK-030 | Private GitHub source repository | Source control | P1 | IN PROGRESS | 029 | S |
+| TASK-030 | Private GitHub source repository | Source control | P1 | COMPLETED | 029 | S |
 
 IDs below use full TASK prefixes in references even when the dependency table abbreviates them. Statuses are task acceptance results, not forecasts.
 
@@ -125,7 +125,7 @@ Description/instructions: run regression, hidden UI and final rebuilt installer 
 
 ### TASK-030 — Private GitHub source repository
 
-3 November 2026 explicit request. Phase Source control; P1; dependency TASK-029. Existing PRD-NFR-002/SEC-001/006 and TRD configuration/security/version-control responsibilities remain. Initialize main, create a private owner repository, include only reviewed source/docs/tests/clean defaults, preserve all ignored operational data and existing app behavior. Files .gitignore, .gitattributes, docs/15_SOURCE_CONTROL.md, task/current-state/README links and Git metadata. Acceptance: staged-file and credential-pattern review, no config/session/attachments/build output in index, verified private visibility and intended owner, successful push with matching local/remote main, clean source working tree and documentation checks. No runtime code change or installer upload. Evidence: 144-file initial staged audit passed; GitHub CLI authorized as Rajat-Gupta-1, private repository created and visibility confirmed; initial commit/upload pending. Estimate S, not a guarantee.
+3 November 2026 explicit request. Phase Source control; P1; dependency TASK-029. Existing PRD-NFR-002/SEC-001/006 and TRD configuration/security/version-control responsibilities remain. Initialize main, create a private owner repository, include only reviewed source/docs/tests/clean defaults, preserve all ignored operational data and existing app behavior. Files .gitignore, .gitattributes, docs/15_SOURCE_CONTROL.md, task/current-state/README links and Git metadata. Acceptance: staged-file and credential-pattern review, no config/session/attachments/build output in index, verified private visibility and intended owner, successful push with matching local/remote main, clean source working tree and documentation checks. No runtime code change or installer upload. Completion evidence: 145 reviewed source/doc/test/default files uploaded on main; no operational/config/session/attachment/build outputs tracked. Authenticated intended owner and PRIVATE visibility/default branch verified. Initial local/remote main both753e5ec493756267a9aa7d58b9a0a5aaba55ce28; working tree clean after push. Ignore/line-ending rules and source-control guide added; documentation checks pass. Runtime code/installed data unchanged. Estimate S, not a guarantee.
 
 ## Phase deliverables and exit criteria
 
