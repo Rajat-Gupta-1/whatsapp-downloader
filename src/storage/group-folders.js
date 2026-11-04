@@ -44,6 +44,11 @@ export function inspectFolder(folder, { mustExist = true } = {}) {
 
 export function validateGroupDestination(folder, groupId, store, configuration, publicFolder, { mustExist = true } = {}) {
   const selected = inspectFolder(folder, { mustExist });
+  if (configuration.standalonePilot) {
+    const root = folderKey(configuration.downloadFolder);
+    if (!folderKey(selected).startsWith(root + path.sep))
+      throw new Error("Choose a client folder inside the pilot's Downloads folder.");
+  }
   const dataRoot = configuration.stateFolder ? path.dirname(configuration.stateFolder) : null;
   const programRoot = path.dirname(publicFolder);
   // Attachments come from other group members. Start Menu folders include Startup,

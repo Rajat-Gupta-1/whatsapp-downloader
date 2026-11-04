@@ -5,7 +5,6 @@ import { readConfiguration, projectFolder } from "./configuration.js";
 import { DownloadStore } from "./storage/download-store.js";
 import { AttachmentDownloader } from "./services/attachment-downloader.js";
 import { HistoryRecovery } from "./services/history-recovery.js";
-import { WhatsAppConnection } from "./whatsapp/whatsapp-connection.js";
 import { DemoConnection } from "./whatsapp/demo-connection.js";
 import { createControlServer } from "./server/control-server.js";
 import { readStartupOptions } from "./startup-options.js";
@@ -14,15 +13,17 @@ import { HistoricalImports } from "./services/historical-imports.js";
 import { AutomaticConnection } from "./services/automatic-connection.js";
 import { MediaRetries } from "./services/media-retries.js";
 import { WindowsStartup, canManageWindowsStartup } from "./windows/windows-startup.js";
+import { standalonePilotRoot } from "./standalone-pilot.js";
 
 const startupOptions = readStartupOptions();
 const configuration = readConfiguration({
   demo: startupOptions.demo,
-  dataRoot: startupOptions.dataRoot,
+  dataRoot: startupOptions.standalonePilot ? standalonePilotRoot() : startupOptions.dataRoot,
+  standalonePilot: startupOptions.standalonePilot,
 });
 const launcherPath = path.join(projectFolder, "InboxLauncher.exe");
 const windowsStartup = new WindowsStartup({ launcherPath, stateFolder: configuration.stateFolder,
-  available: canManageWindowsStartup({ configuration, launcherPath }),
+  available: !configuration.standalonePilot && canManageWindowsStartup({ configuration, launcherPath }),
 });
 if (startupOptions.configureStartup) {
   if (!windowsStartup.available) throw new Error("Startup setup is available only in the installed normal app.");
@@ -63,9 +64,16 @@ if (process.platform === "win32") void prepareFolderPicker(configuration).catch(
 const store = new DownloadStore(
   path.join(configuration.stateFolder, "inbox.sqlite"),
 );
-const source = configuration.demo
-  ? new DemoConnection()
-  : new WhatsAppConnection(configuration);
+async function createSource() {
+  if (configuration.demo) return new DemoConnection();
+  if (configuration.standalonePilot) {
+    const { BaileysConnection } = await import("../pilot/baileys-connection.js");
+    return new BaileysConnection(configuration, { isSelectedGroup: groupId => Boolean(store.getGroup(groupId)?.linked) });
+  }
+  const { WhatsAppConnection } = await import("./whatsapp/whatsapp-connection.js");
+  return new WhatsAppConnection(configuration);
+}
+const source = await createSource();
 const downloader = new AttachmentDownloader({ store, source, configuration });
 const recovery = new HistoryRecovery({
   store,
@@ -113,7 +121,9 @@ server.listen(configuration.port, "127.0.0.1", () => {
   if (startupOptions.openBrowser && process.platform === "win32") {
     execFile("explorer.exe", [dashboardUrl], () => {});
   }
-  void automaticConnection.start(!configuration.demo && fs.existsSync(path.join(configuration.stateFolder, "session", "session")));
+  const savedSession = configuration.standalonePilot ? source.hasSavedSession() :
+    !configuration.demo && fs.existsSync(path.join(configuration.stateFolder, "session", "session"));
+  void automaticConnection.start(savedSession);
 });
 server.on("error", async (error) => {
   console.error(`Cannot open the control panel: ${error.message}`);

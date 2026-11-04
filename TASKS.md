@@ -37,6 +37,7 @@ Scope approved 28 October 2026. All estimates below are engineering estimates, n
 | TASK-029 | Reused-parent PID recovery and installed connection repair | Reliability/Packaging | P0 | COMPLETED | 028 | M |
 | TASK-030 | Private GitHub source repository | Source control | P1 | COMPLETED | 029 | S |
 | TASK-031 | Staff browser selection and duplicate launch recovery | Reliability/Packaging/UI | P0 | COMPLETED | 030 | L |
+| TASK-032 | Standalone desktop and direct WhatsApp pilot | Integration/UI | P1 | TESTING | 031 | L |
 
 IDs below use full TASK prefixes in references even when the dependency table abbreviates them. Statuses are task acceptance results, not forecasts.
 
@@ -205,3 +206,8 @@ Explicit user request1 November2026. Phase Maintenance; P1; dependency027. PRD-N
 ### TASK-031 — Staff browser selection and duplicate launch recovery
 
 3 November2026 user screenshots show already-running diagnostic CMD and real browser-launch Code0 on staff computers; Chrome is installed. Prior1.6.4 corrected orphan PID identity but kept Edge-first defaults; the operator Chrome override was not a portable fix. Scope: prefer installed Chrome in automatic mode, respect explicit browser path, expose validated installed-browser selection while disconnected/error with saved configuration and reconnect, retain profiles/files, provide actionable launch errors, route packaged CMD entry points through native duplicate-aware launcher. PRD-FR-001/034/035/040/043 and new045; TRD34/36; WF-001/007/010/011. Snapshot source; no operator account/session changes, arbitrary executable API, security bypass, schema/dependency change or unbounded fallback. Acceptance: deterministic browser-selection/config persistence/API rejection fixtures, full native/UI/security, fresh isolated default QR, native duplicate/CMD/background/Stop, final clean payload/signatures/source matches and QA install/upgrade/uninstall retention; staff machine verification remains operator gate. No current-machine pass is to be called staff-PC verified. Estimate L, not guarantee. Completion evidence:179 native tests, full hidden UI/security, fresh source and bundled default QR without linking, both actual packaged CMD duplicate/start/Stop checks, quiet native launcher and final isolated QA install/upgrade/uninstall retention passed.5,288 installed hashes and43 current assets match. Tool hashes match previously verified publishers. Regular unsigned1.6.5 installer/checksum created. See docs/testing/STAFF_BROWSER_VERIFICATION_2026-11-03.md. Affected staff-PC pilot remains pending; no operator session/data changed.
+
+
+### TASK-032 — Standalone desktop and direct WhatsApp pilot
+
+Approved project-brief extension, PRD-FR-046, ADR-016, TRD §37 and WF-012. Dependency TASK-031. Deliver a separate source desktop build and direct receive adapter with private fixtures. Preserve group routing, pause, folder ownership and deduplication. Acceptance includes native and adapter regression, hidden desktop load/close/Stop, fresh QR, live attachment and recovery operator tests, and a resource comparison. Local fixtures, fresh QR and initial resource measurement passed. Remains TESTING pending linked-account acceptance, date-range coverage and connected comparison. Estimate L. See [pilot verification](docs/testing/STANDALONE_PILOT_VERIFICATION.md).

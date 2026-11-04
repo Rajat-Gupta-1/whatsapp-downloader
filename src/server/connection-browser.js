@@ -10,12 +10,12 @@ export class ConnectionBrowser {
   }
 
   canChange() {
-    return !this.configuration.demo && !this.source.closed && !this.source.unlinking &&
+    return !this.configuration.standalonePilot && !this.configuration.demo && !this.source.closed && !this.source.unlinking &&
       !this.source.connectionTask && ["disconnected", "error"].includes(this.source.status.state);
   }
 
   state() {
-    if (this.configuration.demo) return null;
+    if (this.configuration.demo || this.configuration.standalonePilot) return null;
     const browsers = this.discover();
     const configured = this.configuration.browserExecutable || "";
     const matching = browsers.find(browser => path.resolve(browser.executablePath).toLowerCase() === path.resolve(configured || ".").toLowerCase());

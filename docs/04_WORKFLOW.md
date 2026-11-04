@@ -225,3 +225,8 @@ flowchart TD
 
 
 1.6.5 WF-001/010/011: fresh Automatic connection resolves installed Chrome first, then Edge; explicit configured path remains authoritative. On error/disconnected, operator chooses a listed browser; API validates enum, installed availability and idle/disconnected state, atomically saves only browserExecutable while preserving other settings, then starts an ordinary connection attempt. Profiles and accepted work retained; QR may require operator linking. Ready/sync/QR/active requests cannot be switched. WF-007 packaged Start Inbox.cmd/Try Demo.cmd now use the same native instance-aware launcher as shortcuts; a duplicate invocation reuses the collector, not a second raw Node start.
+
+
+## WF-012: Open and verify the standalone pilot
+
+The operator launches the desktop window, then scans the QR using Linked devices. The direct collector indexes only selected-group attachment descriptors and passes eligible notifications to the standard queue. Closing the window leaves the collector active. Reopening uses the same collector. Stop shuts it down without unlinking. On restart, the saved pilot link can reconnect. A recovery or date-range request checks the exposed index and reports incomplete coverage. Acceptance uses the two-group, pause, restart and history checks in [pilot verification](testing/STANDALONE_PILOT_VERIFICATION.md).

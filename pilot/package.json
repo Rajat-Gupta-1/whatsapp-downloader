@@ -1,0 +1,9 @@
+{
+  "name": "whatsapp-downloader-desktop-pilot",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.0.0-rc14",
+    "pino": "9.14.0"
+  }
+}

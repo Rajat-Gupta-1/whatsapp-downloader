@@ -203,3 +203,8 @@ ADR-015/PRD-FR-045: browser-discovery.js owns installed Chrome/Edge enumeration,
 Overview exposes non-path browser IDs/labels and a selector; normal Connect respects a changed draft selection, Use browser & connect explicitly saves/retries. Code0 browser exits and Windows1260 blocks have separate actionable wording. Packaged CMDs delegate to the existing native mutex/launcher; source development CMD behavior is retained. Native duplicate-aware launcher remains the Start menu target. Both CMD entry points are tested in isolated data with actual CMD/native runtime, including a fresh normal default QR without custom path/environment override and duplicate PID preservation.
 
 Important rollout distinction: previous1.6.4 fixed parent-PID recovery only; the working operator's explicit Chrome choice was local configuration and was not shipped to staff.1.6.5 changes portable default selection and offers explicit UI recovery. Target staff-PC QR remains operator acceptance, separate from same-machine fresh-profile tests.
+
+
+## 37. Standalone desktop pilot
+
+ADR-016 defines the separate source pilot. A WebView2 WinForms window renders the existing dashboard and the Node collector uses a receive-only Baileys adapter. The loopback API and downloader continue to enforce existing safeguards. The edition runs on port 3220 with its own data root and pilot-only download destinations. A bounded SQLite index holds exposed selected-group media descriptors for retry and partial history. A history result from this source never advances coverage. The production installer and dependency lock remain independent.

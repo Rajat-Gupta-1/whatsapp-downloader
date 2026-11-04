@@ -106,3 +106,8 @@ TASK-029 maps PRD-FR-001/040/043 and NFR-001 to compiled parent-creation policy 
 | PRD-FR-045 | browser-discovery / ConnectionBrowser / API / native CMD entry points | Connection card | WF-001/007/010/011 | 031 | Deterministic discovery/config persistence/API denial fixtures, UI normal Connect plus recovery button, actual packaged CMD fresh/default QR/duplicate/Stop, installer retention | Fixture/current-machine checks; affected staff-PC pilot pending |
 
 TASK-031 also extends FR-001/034/035/040/043. Target-computer screenshots are observed failures, not evidence of completed remediation on that computer.
+
+
+| Requirement | Component | Screen and workflow | Task | Verification and evidence |
+| --- | --- | --- | --- | --- |
+| PRD-FR-046 | WebView2 host, Baileys connection, separate root and attachment index | Dashboard, WF-012 | TASK-032 | Adapter fixtures, desktop smoke and fresh direct QR pass. Live account and recovery verification pending. [Local evidence](testing/STANDALONE_PILOT_VERIFICATION.md). |

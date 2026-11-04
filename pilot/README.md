@@ -1,0 +1,28 @@
+# Standalone Windows pilot
+
+This source pilot opens the downloader dashboard in a Windows window. Microsoft WebView2 renders the dashboard while it is open. The Baileys collector connects directly to WhatsApp and can keep running after the window closes.
+
+## Open the pilot
+
+On the development PC where the desktop window and dependencies are already built, double-click **Start Desktop Pilot.cmd** in this folder. Choose **Connect WhatsApp**, then scan the QR code from WhatsApp → Linked devices. Use a test account or harmless sample groups for this pilot. Refresh groups and use a suggested destination inside the pilot's own Downloads folder. Closing the window leaves the collector running. To stop it, reopen the window and choose **Stop inbox**.
+
+For a fresh source checkout on Windows x64, install the root dependencies using the root lockfile, then install the pilot's separate pinned dependencies and build the window:
+
+```cmd
+pnpm --dir pilot install --ignore-workspace --frozen-lockfile --ignore-scripts
+node pilot/build-desktop.js
+node pilot/launch.js
+```
+
+Node 22.13+ and Microsoft Edge WebView2 Runtime are required. The build uses the Windows .NET Framework compiler and a pinned WebView2 SDK. The pilot uses loopback port 3220 and `%LOCALAPPDATA%\WhatsappDownloaderPilot`. The supported setup for the existing installer remains separate. This source build does not register Windows sign-in startup. Leave production monitoring in the existing installed app while evaluating the pilot.
+
+## What to verify
+
+1. Select two harmless groups and assign separate suggested destinations. Send the same PDF twice to one group and once to the other. Expect two saved copies and one duplicate. Send a photo and spreadsheet as well.
+2. Close the desktop window. Send another sample and reopen the window to check Activity.
+3. Pause one group, send a sample, then resume it. The paused-period sample should stay out of normal downloads. Try an explicit historical request for that date separately.
+4. Stop the pilot, send a new sample to an enabled group and restart it. Check whether WhatsApp exposed the missed sample. Run **Download older files** for a known date range and compare with the group on your phone. Partial results should remain marked as partial.
+
+History and retry use a bounded, local index of selected-group attachments the linked device actually receives. A historical request does not pull an arbitrary date range from WhatsApp in this build. An attachment absent from the index or unavailable on WhatsApp may still need to be resent. The index includes the private media data needed for retries. Treat the pilot state folder as sensitive.
+
+Run `node --test pilot/verify-connection.js` for the adapter fixtures. Run `node pilot/verify-desktop.js --qr` for an isolated hidden dashboard and fresh QR check. Stop any running pilot before running the desktop check.

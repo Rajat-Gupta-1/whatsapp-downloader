@@ -59,3 +59,6 @@ Latest [1.6.2 code-cleanup review](testing/CODE_CLEANUP_2026-11-01.md) and [per-
 Latest [installed connection recovery and rollout checks](testing/CONNECTION_RECOVERY_2026-11-02.md): parent PID reuse correction, current operator Chrome repair/live samples/background reconnect and1.6.4 packaging.
 
 Latest [staff browser and installer verification](testing/STAFF_BROWSER_VERIFICATION_2026-11-03.md):1.6.5 Chrome-first defaults, persisted browser choice, packaged command launch and local installer evidence; affected-PC pilot pending.
+
+
+The [standalone pilot verification](testing/STANDALONE_PILOT_VERIFICATION.md) records direct QR, dashboard lifecycle and local resource measurements. [Pilot operation](../pilot/README.md) covers linking and sample tests.

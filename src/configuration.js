@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { userDownloadsFolder } from "./server/default-client-folders.js";
+import { pilotPort } from "./standalone-pilot.js";
+import { inspectFolder } from "./storage/group-folders.js";
 
 export const projectFolder = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -13,6 +15,7 @@ export function readConfiguration({
   root = projectFolder,
   dataRoot = root,
   userDownloads,
+  standalonePilot = false,
 } = {}) {
   dataRoot = path.resolve(dataRoot);
   const configurationPath = path.join(dataRoot, "config.json");
@@ -28,6 +31,11 @@ export function readConfiguration({
       if (error.code !== "EEXIST") throw error;
     }
   }
+  if (standalonePilot) {
+    for (const name of [".local", "downloads"]) inspectFolder(path.join(dataRoot, name), { mustExist: false });
+    const entry = fs.lstatSync(configurationPath);
+    if (!entry.isFile() || entry.isSymbolicLink()) throw new Error("Invalid pilot settings file.");
+  }
   const configuredSettings = JSON.parse(
     fs.readFileSync(configurationPath, "utf8"),
   );
@@ -39,6 +47,7 @@ export function readConfiguration({
     automaticRetryDelayMinutes: 5,
     maximumAutomaticRetryCycles: 8,
     ...configuredSettings,
+    ...(standalonePilot ? { port: pilotPort, downloadFolder: "downloads", suggestClientFolders: true } : {}),
   };
   if (typeof settings.suggestClientFolders !== "boolean")
     throw new Error("config.json: suggestClientFolders must be true or false.");
@@ -83,7 +92,8 @@ export function readConfiguration({
     stateFolder,
     downloadFolder,
     suggestedClientFolderRoot: !demo && settings.suggestClientFolders
-      ? (userDownloads || userDownloadsFolder()) : null,
+      ? (standalonePilot ? downloadFolder : userDownloads || userDownloadsFolder()) : null,
+    ...(standalonePilot ? { standalonePilot: true } : {}),
     demo,
   };
 }

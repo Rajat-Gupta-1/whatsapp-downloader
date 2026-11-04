@@ -80,6 +80,7 @@ export function createControlServer({
         });
       }
       const url = new URL(request.url, expectedOrigin);
+      if (configuration.standalonePilot) response.setHeader("X-Inbox-Edition", "standalone-pilot");
       if (!url.pathname.startsWith("/api/")) {
         const assets = {
           "/": ["index.html", "text/html"],
@@ -123,7 +124,7 @@ export function createControlServer({
         return json(200, {
           connection: source.status,
           connectionBrowser: browserSelection.state(),
-          applicationVersion,
+          applicationVersion: configuration.standalonePilot ? applicationVersion + " · Desktop pilot" : applicationVersion,
           canStop: typeof shutdown === "function",
           windowsStartup: windowsStartup?.status || { available: false, enabled: false, registered: false,
             detail: "Automatic Windows startup is available in the installed normal app." },

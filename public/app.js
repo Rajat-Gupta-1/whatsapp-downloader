@@ -214,6 +214,7 @@ async function refresh() {
       syncing: "Getting things ready…",
       unlinking: "Unlinking WhatsApp…",
       error: "Connection needs attention",
+      linkRequired: "Review linked devices",
       disconnected: "Ready when you are",
     }[state.connection.state];
     element("connection-detail").textContent = state.connection.detail;
