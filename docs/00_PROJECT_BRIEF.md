@@ -177,3 +177,8 @@ User requested search inside the dropdown, modern foreground folder selection an
 ## 29 October folder layout and activity refinement
 
 User authorized flat live files, date-range-only subfolders named for selected dates, group display without appended internal codes, Browse speed/stability improvements, separate activity page and installer default Downloads/client-name destinations. Interpreted final point as default download location, not installation program directory. Old files and already accepted layouts remain unchanged; same-group dedup may still reference an older copy outside a newly requested range folder.
+
+
+### Staff installation data rule, 5 November
+
+The operator explicitly accepts retained pilot data on their computer. New staff installations must start with empty local state and their own WhatsApp link. Distribute the verified installer containing program files and clean defaults. Upgrade preservation continues to protect each operator's existing local data.

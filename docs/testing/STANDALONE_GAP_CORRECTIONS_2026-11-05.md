@@ -43,3 +43,8 @@ For a controlled pilot, stop the source collector and close its desktop window b
 ## Remaining acceptance
 
 Automatic recovery passed the new operator sample. Actual Windows sign-in startup and a second computer remain acceptance tests. Date-range searches continue to cover exposed indexed attachments and may report incomplete coverage. Baileys 7.0.0-rc14 remains an unofficial release-candidate dependency. The deployment has no unattended updater.
+
+
+## Installed operator review
+
+The operator installed Desktop pilot1.7.1 and authorized a read-only check. The active collector ran from Program Files, all2,295 installed manifest hashes matched, and its WhatsApp state was ready. One group was monitored, all11 saved files existed and there were zero failed or pending items. The enabled Windows startup entry matched the installed native launcher. The installer payload/checksum and46 source assets were reverified. Actual sign-out/sign-in and a separate staff computer remain acceptance steps. The operator permits retained test data on their machine and requires fresh state on new staff computers.

@@ -229,3 +229,8 @@ Approved further gap corrections implemented. Offline append and history batches
 #### Desktop logo milestone, 5 November
 
 User requested a suitable app logo. Updated SVG, generated seven Windows icon sizes, and assigned the native window icon. Desktop pilot version1.7.1 includes the branding update. Native, embedded-window, payload and isolated branding lifecycle evidence is recorded in the current state. Remaining sign-in and staff-PC acceptance gates apply.
+
+
+#### Installed operator review, 5 November
+
+The operator installed1.7.1. Read-only checks passed installed identity,2,295 program hashes, connected WhatsApp, monitored destination,11 saved-file existence and correct enabled startup command. New staff installations use empty local state and independent linking. Existing local upgrades retain data. TASK-032 remains TESTING for actual sign-in and second-PC acceptance.

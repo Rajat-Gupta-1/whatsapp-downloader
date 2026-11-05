@@ -71,7 +71,7 @@ TASK-031 COMPLETED against local fixture/build acceptance. Automatic selection n
 
 ## Standalone desktop pilot
 
-TASK-032 remains TESTING. The separate 1.7.1 Desktop pilot installer is built with a direct Baileys socket and embedded WebView2 dashboard. Catch-up now queues offline append deliveries and late history batches automatically through existing monitoring rules. The operator Stop/send/restart test passed on 5 November. A JPG sent about 45 seconds before collector startup saved automatically, bringing the saved count to 11 with zero pending or failed. The source pilot is connected and running. Text-only messages are ignored and attachment captions are omitted.
+TASK-032 remains TESTING. The separate 1.7.1 Desktop pilot installer is built with a direct Baileys socket and embedded WebView2 dashboard. Catch-up now queues offline append deliveries and late history batches automatically through existing monitoring rules. The operator Stop/send/restart test passed on 5 November. A JPG sent about 45 seconds before collector startup saved automatically, bringing the saved count to 11 with zero pending or failed. The installed desktop pilot is connected and running. Text-only messages are ignored and attachment captions are omitted.
 
 The final payload has 2,295 files and 46 current source assets verified. Core179 and pilot4 fixtures, hidden UI/security, native installed background launch/duplicate window/fresh QR/Stop and isolated consent/upgrade/uninstall retention passed. Pilot production dependency audit found zero known advisories. Actual Windows sign-in, UAC/original-user setup and independent staff-PC acceptance remain open. No automatic production installation was performed.
 
@@ -84,3 +84,8 @@ A chat/download/folder logo now appears in the dashboard, window, shortcuts and 
 
 
 Branding verification passed179 native checks, hidden embedded-window load, final payload/signatures/source matching and isolated QA install/upgrade/uninstall retention with disposable startup consent checks. The1.7.1 branding-only lifecycle reused the previously verified direct socket behavior and kept the operator collector running. Final installer SHA-256 e22c7a5f556165361cc4b7e861fd7f7c2591541e6f5098731858db58630dd2a2,34,686,325 bytes. Actual sign-in and second-PC gates remain open.
+
+
+## Installed operator review, 5 November
+
+Verified1.7.1 running from C:\Program Files\Whatsapp downloader Desktop pilot. All2,295 installed manifest hashes matched. WhatsApp ready, one monitored group with an existing destination,11 saved files present,13 duplicates,zero failed and zero pending. Startup is enabled and registered to the installed StandaloneLauncher.exe. No explicit Windows Startup Apps disable record was present. The collector and account were left running. The operator accepts retained local pilot data. A new staff computer must start with clean defaults and its own QR link. Existing local data is preserved on upgrades. Actual sign-out/sign-in and independent staff-PC linking are the next acceptance steps.
