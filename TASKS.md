@@ -234,3 +234,13 @@ User requested a suitable app logo. Updated SVG, generated seven Windows icon si
 #### Installed operator review, 5 November
 
 The operator installed1.7.1. Read-only checks passed installed identity,2,295 program hashes, connected WhatsApp, monitored destination,11 saved-file existence and correct enabled startup command. New staff installations use empty local state and independent linking. Existing local upgrades retain data. TASK-032 remains TESTING for actual sign-in and second-PC acceptance.
+
+
+#### Actual restart acceptance, 5 November
+
+The operator completed the Windows restart and sample-send step. Installed1.7.1 was connected after startup and the new PDF saved, verified by file existence and count increase11→12. No files were opened. This closes the operator-PC restart/sign-in collection check. TASK-032 remains TESTING for independent staff-PC acceptance.
+
+
+#### Independent staff-PC acceptance, 5 November
+
+Operator-reported PASS for empty fresh installation, independent WhatsApp linking and sample document download on one staff computer. Remote hashes, staff sign-in restart and connected resource comparison were not asserted. This closes the previously outstanding staff fresh-install/link/download sample step. Preserve separate remaining acceptance details rather than infer completion of every TASK-032 criterion.

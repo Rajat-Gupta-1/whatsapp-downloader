@@ -78,3 +78,8 @@ TASK-031 COMPLETED;28 of31 tasks complete.179 native/full hidden UI, fresh sourc
 ## 5 November desktop pilot
 
 The1.7.0 candidate and gap corrections are READY FOR REVIEW as a controlled pilot. Global broad-production status remains NOT READY pending actual Windows sign-in, UAC/original-user and staff-PC acceptance. Automatic catch-up passed a new operator sample. Core179/pilot4/UI/installed startup and final QA lifecycle passed. [Evidence](testing/STANDALONE_GAP_CORRECTIONS_2026-11-05.md).
+
+
+## 5 November staff acceptance update
+
+The operator confirmed empty installation, independent linking and sample download on one staff PC. Current-operator restart/sign-in collection also passed. The Desktop pilot can proceed through controlled team rollout. Staff restart/startup and remaining task-specific checks should be recorded as they occur. This operator acceptance does not change the unsigned distribution or authorize public publishing.

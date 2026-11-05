@@ -48,3 +48,13 @@ Automatic recovery passed the new operator sample. Actual Windows sign-in startu
 ## Installed operator review
 
 The operator installed Desktop pilot1.7.1 and authorized a read-only check. The active collector ran from Program Files, all2,295 installed manifest hashes matched, and its WhatsApp state was ready. One group was monitored, all11 saved files existed and there were zero failed or pending items. The enabled Windows startup entry matched the installed native launcher. The installer payload/checksum and46 source assets were reverified. Actual sign-out/sign-in and a separate staff computer remain acceptance steps. The operator permits retained test data on their machine and requires fresh state on new staff computers.
+
+
+## Actual restart acceptance
+
+On5 November the operator restarted Windows and sent a PDF for the requested startup test. The installed1.7.1 collector was connected with a post-restart process start time and the enabled/registered installed launcher command. The new PDF existed in its assigned folder. Counts increased to12 saved, withzero failed or pending, and all2,295 program hashes matched. This records current-operator restart/sign-in collection acceptance. Independent staff-PC acceptance remains open.
+
+
+## Staff-PC acceptance
+
+The operator reports that one staff computer installed with empty setup, linked its WhatsApp account and downloaded a sample correctly. These three operator UAT steps pass. This was a user report rather than a remote inspection. Staff sign-in startup after restart remains a follow-up check. Current-operator sign-in, real recovery and installed integrity checks are documented above.

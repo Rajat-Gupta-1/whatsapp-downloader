@@ -89,3 +89,13 @@ Branding verification passed179 native checks, hidden embedded-window load, fina
 ## Installed operator review, 5 November
 
 Verified1.7.1 running from C:\Program Files\Whatsapp downloader Desktop pilot. All2,295 installed manifest hashes matched. WhatsApp ready, one monitored group with an existing destination,11 saved files present,13 duplicates,zero failed and zero pending. Startup is enabled and registered to the installed StandaloneLauncher.exe. No explicit Windows Startup Apps disable record was present. The collector and account were left running. The operator accepts retained local pilot data. A new staff computer must start with clean defaults and its own QR link. Existing local data is preserved on upgrades. Actual sign-out/sign-in and independent staff-PC linking are the next acceptance steps.
+
+
+## Actual restart acceptance, 5 November
+
+The operator reported restarting Windows and sending a document as instructed. The installed1.7.1 collector was running from Program Files with process start07:24:10 UTC, saved login connected and its startup command enabled/registered. The new PDF was saved and its existence verified. Totals12 saved,13 duplicate,zero failed and zero pending. All2,295 program hashes matched. Actual restart/sign-in collection passed on this operator computer. Independent staff-PC installation/linking and collection remain the next acceptance gate.
+
+
+## Staff-PC acceptance, 5 November
+
+The operator reports a separate staff computer installed with empty state, linked that operator's WhatsApp account and downloaded a sample document correctly. Record fresh setup, independent linking and sample collection as operator-reported PASS. This staff result was not inspected remotely. Current-operator restart/sign-in already passed. A restart/sign-in check on the staff computer remains the practical next rollout check. TASK-032 remains TESTING for its remaining connected resource comparison and target acceptance details. The separate unsigned Desktop pilot supports controlled team rollout based on the recorded evidence.
