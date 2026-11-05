@@ -90,11 +90,11 @@ export class BaileysConnection extends EventEmitter {
       });
     });
     socket.ev.on("connection.update", update => void this.updateConnection(socket, update));
-    socket.ev.on("messages.upsert", ({ messages, type, requestId }) => {
-      if (this.socket === socket && !requestId) this.acceptMessages(messages, type === "notify");
+    socket.ev.on("messages.upsert", ({ messages, requestId }) => {
+      if (this.socket === socket && !requestId) this.acceptMessages(messages);
     });
     socket.ev.on("messaging-history.set", ({ messages }) => {
-      if (this.socket === socket) this.acceptMessages(messages, false);
+      if (this.socket === socket) this.acceptMessages(messages);
     });
   }
 
@@ -131,7 +131,7 @@ export class BaileysConnection extends EventEmitter {
     }
   }
 
-  acceptMessages(messages, live) {
+  acceptMessages(messages) {
     for (const record of messages) {
       let descriptor;
       try { descriptor = this.attachment(record); } catch { continue; }
@@ -142,7 +142,10 @@ export class BaileysConnection extends EventEmitter {
         this.setStatus("error", "The pilot could not save attachment metadata. Check disk space and try again.");
         return;
       }
-      if (live && this.isReady()) this.emit("message", this.downloadable(descriptor));
+      // Offline deliveries and history batches can arrive after the initial
+      // ready scan. Queue every validated descriptor through the same persisted
+      // monitoring-period checks, including while the socket is still syncing.
+      this.emit("message", this.downloadable(descriptor));
     }
   }
 

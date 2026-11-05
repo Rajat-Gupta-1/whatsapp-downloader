@@ -73,3 +73,8 @@ TASK-029 COMPLETED,26 of29 tasks complete.173 native/full hidden UI-security/fin
 ## 3 November2026 staff browser verification
 
 TASK-031 COMPLETED;28 of31 tasks complete.179 native/full hidden UI, fresh source/bundled default QR, actual packaged CMD duplicate/Stop and final5,288-file isolated QA lifecycle pass.1.6.5 candidate is available; prior1.6.4 staff pilot failed. Readiness remains NOT READY for broad production pending affected-PC QR/sample and existing operator/UAC/sign-in/native gates. See testing/STAFF_BROWSER_VERIFICATION_2026-11-03.md.
+
+
+## 5 November desktop pilot
+
+The1.7.0 candidate and gap corrections are READY FOR REVIEW as a controlled pilot. Global broad-production status remains NOT READY pending actual Windows sign-in, UAC/original-user and staff-PC acceptance. Automatic catch-up passed a new operator sample. Core179/pilot4/UI/installed startup and final QA lifecycle passed. [Evidence](testing/STANDALONE_GAP_CORRECTIONS_2026-11-05.md).

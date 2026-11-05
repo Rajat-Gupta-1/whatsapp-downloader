@@ -7,6 +7,11 @@ using Microsoft.Web.WebView2.WinForms;
 internal static class DesktopWindow {
     [STAThread]
     private static int Main(string[] arguments) {
+        if (arguments.Length == 1 && arguments[0] == "--check-runtime") {
+            try {
+                return String.IsNullOrEmpty(CoreWebView2Environment.GetAvailableBrowserVersionString()) ? 1 : 0;
+            } catch { return 1; }
+        }
         if (arguments.Length < 1 || arguments.Length > 2) return 2;
         bool verify = arguments.Length == 2 && arguments[1] == "--verify";
         if (arguments.Length == 2 && !verify) return 2;

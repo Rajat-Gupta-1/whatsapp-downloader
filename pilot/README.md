@@ -1,5 +1,7 @@
 # Standalone Windows pilot
 
+Version 1.7.0 has a separate Desktop pilot installer under dist. Stop the source collector and close its desktop window before installing. Setup offers unchecked background permission, with a dashboard opt-out. [Gap correction verification](../docs/testing/STANDALONE_GAP_CORRECTIONS_2026-11-05.md) records the automatic catch-up and installer results.
+
 This source pilot opens the downloader dashboard in a Windows window. Microsoft WebView2 renders the dashboard while it is open. The Baileys collector connects directly to WhatsApp and can keep running after the window closes.
 
 ## Open the pilot
@@ -14,7 +16,7 @@ node pilot/build-desktop.js
 node pilot/launch.js
 ```
 
-Node 22.13+ and Microsoft Edge WebView2 Runtime are required. The build uses the Windows .NET Framework compiler and a pinned WebView2 SDK. The pilot uses loopback port 3220 and `%LOCALAPPDATA%\WhatsappDownloaderPilot`. The supported setup for the existing installer remains separate. This source build does not register Windows sign-in startup. Leave production monitoring in the existing installed app while evaluating the pilot.
+Node 22.13+ is required to build from source. The build uses the Windows .NET Framework compiler and a pinned WebView2 SDK, then stages a checksum-verified, signed Node runtime for **Start Desktop Pilot.cmd**. Double-clicking the built command needs Microsoft Edge WebView2 Runtime and does not require Node on PATH. The pilot uses loopback port 3220 and `%LOCALAPPDATA%\WhatsappDownloaderPilot`. The supported setup for the existing installer remains separate. Sign-in startup is configured through the installed edition.
 
 ## What to verify
 
@@ -26,3 +28,6 @@ Node 22.13+ and Microsoft Edge WebView2 Runtime are required. The build uses the
 History and retry use a bounded, local index of selected-group attachments the linked device actually receives. A historical request does not pull an arbitrary date range from WhatsApp in this build. An attachment absent from the index or unavailable on WhatsApp may still need to be resent. The index includes the private media data needed for retries. Treat the pilot state folder as sensitive.
 
 Run `node --test pilot/verify-connection.js` for the adapter fixtures. Run `node pilot/verify-desktop.js --qr` for an isolated hidden dashboard and fresh QR check. Stop any running pilot before running the desktop check.
+
+
+Build the candidate and QA installer with node pilot/build-installer.js --both. Automated lifecycle checks require the QA installer and --isolated-identity --desktop-pilot. All startup tests use restricted disposable registry fixtures.

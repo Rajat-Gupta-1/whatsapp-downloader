@@ -55,6 +55,11 @@ async function openFixture(t, download = async () => Readable.from([bytes]), sel
 
 test("only exact selected group attachments enter the live and historical adapter", async t => {
   const { source, socket } = await openFixture(t);
+  const textOnly = document();
+  textOnly.message = { conversation: "Fixture plain text" };
+  assert.equal(source.attachment(textOnly), undefined);
+  const captioned = source.attachment(document({ caption: "Fixture attachment caption" }));
+  assert.doesNotMatch(JSON.stringify(captioned), /Fixture attachment caption/);
   const live = [];
   source.on("message", message => live.push(message));
   socket.ev.emit("messages.upsert", {
@@ -62,7 +67,7 @@ test("only exact selected group attachments enter the live and historical adapte
   });
   socket.ev.emit("messages.upsert", { messages: [document({ id: "UNSOLICITED" })], type: "notify", requestId: "foreign" });
   socket.ev.emit("messaging-history.set", { messages: [document({ id: "OLDER" }), document({ group: otherGroup })] });
-  assert.equal(live.length, 2);
+  assert.equal(live.length, 3);
   assert.equal(live[0].from, selectedGroup);
   assert.equal(live[1].to, selectedGroup);
   assert.deepEqual(await source.listGroups(), [{ groupId: selectedGroup, groupName: "Sample" }]);
@@ -107,21 +112,62 @@ test("adapter events publish through the real inbox with group-local duplicates 
     }, (timestamp - 10) * 1000);
   }
   source.on("message", message => downloader.receive(message));
-  socket.ev.emit("messages.upsert", { type: "notify", messages: [
+  socket.ev.emit("messages.upsert", { type: "append", messages: [
     document(), document({ id: "DUP" }), document({ group: otherGroup }),
   ] });
   while (downloader.running) await downloader.running;
   assert.equal(store.summary().saved, 2);
   assert.equal(store.summary().duplicate, 1);
+  socket.ev.emit("messaging-history.set", { messages: [document({ id: "LATEHISTORY" })] });
+  while (downloader.running) await downloader.running;
+  assert.equal(store.summary().duplicate, 2);
   store.saveGroup({ ...store.getGroup(selectedGroup), enabled: false }, timestamp * 1000);
   socket.ev.emit("messages.upsert", { type: "notify", messages: [document({ id: "PAUSED" })] });
-  assert.equal(store.recentDownloads().length, 3);
+  assert.equal(store.recentDownloads().length, 4);
 
   const indexAfterRestart = new AttachmentIndex(stateFolder, 10000);
   try {
     const [oldest] = indexAfterRestart.history(otherGroup, timestamp, 100);
     assert.equal(oldest.groupId, otherGroup);
     assert.equal(oldest.timestamp, timestamp);
-    assert.equal(indexAfterRestart.history(selectedGroup, timestamp, 100).length, 3);
+    assert.equal(indexAfterRestart.history(selectedGroup, timestamp, 100).length, 4);
   } finally { indexAfterRestart.close(); }
+});
+
+test("offline attachments queue during sync and late batches obey monitoring periods without a manual search", async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pilot-offline-gap-"));
+  const store = new DownloadStore(path.join(root, "inbox.sqlite"));
+  const { source, socket } = await openFixture(t, undefined, id => Boolean(store.getGroup(id)?.linked));
+  const group = { groupId: selectedGroup, groupName: "Sample", clientName: "Sample", folderName: "sample", enabled: true };
+  store.saveGroup(group, (timestamp - 10) * 1000);
+  store.saveGroup({ ...group, enabled: false }, (timestamp + 5) * 1000);
+  store.saveGroup(group, (timestamp + 15) * 1000);
+  const downloader = new AttachmentDownloader({ store, source, configuration: {
+    ...configuration, downloadFolder: path.join(root, "downloads"), timeZone: "Asia/Kolkata",
+    maximumDownloadAttempts: 1, retryDelaySeconds: 1,
+  } });
+  t.after(async () => {
+    await downloader.stop(); store.close();
+    assert.equal(path.dirname(root), path.resolve(os.tmpdir()));
+    fs.rmSync(root, { recursive: true });
+  });
+  source.on("message", message => downloader.receive(message));
+  source.setStatus("syncing", "Fixture");
+  const beforeMonitoring = document({ id: "BEFORE" }); beforeMonitoring.messageTimestamp = timestamp - 20;
+  const inPause = document({ id: "PAUSED" }); inPause.messageTimestamp = timestamp + 10;
+  const normal = document({ id: "SYNC" });
+  socket.ev.emit("messages.upsert", { type: "append", messages: [normal, beforeMonitoring, inPause] });
+  assert.equal(store.recentDownloads().length, 1);
+  assert.equal(store.summary().pending, 1);
+  source.setStatus("ready", "Fixture");
+  await downloader.kick();
+  const late = document({ id: "LATE" }); late.messageTimestamp = timestamp + 20;
+  socket.ev.emit("messaging-history.set", { messages: [late] });
+  while (downloader.running) await downloader.running;
+  assert.equal(store.summary().saved, 1);
+  assert.equal(store.summary().duplicate, 1);
+  assert.equal(store.summary().pending, 0);
+  store.saveGroup({ ...group, linked: false, enabled: false }, (timestamp + 30) * 1000);
+  socket.ev.emit("messages.upsert", { type: "append", messages: [document({ id: "UNLINKED" })] });
+  assert.equal(store.recentDownloads().length, 2);
 });

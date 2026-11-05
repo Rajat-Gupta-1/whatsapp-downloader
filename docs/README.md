@@ -62,3 +62,6 @@ Latest [staff browser and installer verification](testing/STAFF_BROWSER_VERIFICA
 
 
 The [standalone pilot verification](testing/STANDALONE_PILOT_VERIFICATION.md) records direct QR, dashboard lifecycle and local resource measurements. [Pilot operation](../pilot/README.md) covers linking and sample tests.
+
+
+Latest [standalone gap corrections](testing/STANDALONE_GAP_CORRECTIONS_2026-11-05.md) cover automatic offline collection, silent startup, the separate1.7.0 installer and current acceptance limits.

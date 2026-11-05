@@ -39,12 +39,13 @@ const source = new DemoConnection();
 const downloader = new AttachmentDownloader({ store, source, configuration });
 const recovery = new HistoryRecovery({ store, source, downloader, configuration });
 const historyImports = new HistoricalImports({ store, source, downloader, configuration });
-const selectedFolders = ["client-one", "client-two", "client-one-new"].map(name => {
+configuration.suggestedClientFolderRoot = path.join(root, "Fixture Downloads");
+fs.mkdirSync(configuration.suggestedClientFolderRoot);
+const selectedFolders = ["client-one", "client-two", "client-one-new"].map((name, index) => {
+  if (index === 1) return path.join(fs.realpathSync.native(configuration.suggestedClientFolderRoot), "Sunrise Services");
   const folder = path.join(root, name); fs.mkdirSync(folder); return fs.realpathSync.native(folder);
 });
 source.on("message", (message) => downloader.receive(message));
-configuration.suggestedClientFolderRoot = path.join(root, "Fixture Downloads");
-  fs.mkdirSync(configuration.suggestedClientFolderRoot);
 let shutdownCalls = 0;
 let chosenBrowser = "auto";
 let browserChoiceCalls = 0;
@@ -157,11 +158,35 @@ try {
     ["120363000002@g.us", "Sunrise Services"],
   ]) {
     currentCheck = `configuring ${clientName}`;
+    const delayedSuggestion = clientName === "Sunrise Services";
     await page.select("#group-select", groupId);
-    await page.locator("#client-name").fill(clientName);
-    await page.waitForFunction(expected => document.getElementById("destination-folder").value === expected, {}, path.join(configuration.suggestedClientFolderRoot, clientName));
-    assert.equal(fs.existsSync(path.join(configuration.suggestedClientFolderRoot, clientName)), false);
-    await page.locator("#destination-folder").fill(selectedFolders[groupId.endsWith("000001@g.us") ? 0 : 1]);
+    await page.click("#save-client-group");
+    assert.match(await page.$eval("#group-feedback", node => node.textContent), /Enter a client name/);
+    if (delayedSuggestion) {
+      await page.evaluate(() => {
+        const fetchRequest = window.fetch;
+        window.fetch = async (route, options) => {
+          if (route === "/api/folders/suggest") {
+            window.fetch = fetchRequest;
+            await new Promise(resolve => { window.releaseSuggestionPreview = resolve; });
+          }
+          return fetchRequest(route, options);
+        };
+      });
+    }
+    if (delayedSuggestion) {
+      await page.$eval("#client-name", (input, value) => {
+        input.value = value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }, clientName);
+      assert.equal(await page.$eval("#destination-folder", node => node.value), "");
+      assert.equal(fs.existsSync(selectedFolders[1]), false);
+    } else {
+      await page.locator("#client-name").fill(clientName);
+      await page.waitForFunction(expected => document.getElementById("destination-folder").value === expected, {}, path.join(configuration.suggestedClientFolderRoot, clientName));
+      assert.equal(fs.existsSync(path.join(configuration.suggestedClientFolderRoot, clientName)), false);
+      await page.locator("#destination-folder").fill(selectedFolders[0]);
+    }
     await page.click('#group-form button[type="submit"]');
     await page.waitForFunction(
       (clientName) =>
@@ -171,6 +196,11 @@ try {
       {},
       clientName,
     );
+    assert.match(await page.$eval("#group-feedback", node => node.textContent), /Client group saved/);
+    if (delayedSuggestion) {
+      assert.equal(store.getGroup(groupId).destinationPath, selectedFolders[1]);
+      await page.evaluate(() => window.releaseSuggestionPreview());
+    }
   }
   assert.equal(await page.$("#activity"), null, "Activity must not be rendered on Overview.");
   assert.equal(await page.$eval("#group-options", menu => /@g\.us|12036300000/.test(menu.textContent)), false);
@@ -419,8 +449,18 @@ try {
   assert.equal(shutdownCalls, 0);
   page.once("dialog", dialog => dialog.accept());
   await page.click("#stop-inbox");
-  await page.waitForFunction(() => document.getElementById("stop-inbox").disabled);
+  await page.waitForFunction(() => document.getElementById("feedback").textContent.includes("Inbox is stopping"));
   assert.equal(shutdownCalls, 1);
+  assert.equal(await page.$eval("#stop-inbox", button => getComputedStyle(button).cursor), "default");
+  await page.evaluate(() => {
+    const fetchRequest = window.fetch;
+    window.fetch = (route, options) => route.startsWith("/api/state")
+      ? Promise.reject(new TypeError("Fixture collector stopped")) : fetchRequest(route, options);
+  });
+  await page.waitForFunction(() => document.getElementById("stop-inbox").textContent === "Inbox stopped");
+  assert.equal(await page.$eval("#connect-button", button => button.hidden), true);
+  assert.equal(await page.$eval("#unlink-account", button => button.hidden), true);
+  assert.match(await page.$eval("#feedback", message => message.textContent), /^Inbox stopped/);
   console.log("Team controls verified: version, help page, cancelled stop and confirmed stop.");
   console.log(
     "Control panel verified: search/no-match, chosen/remapped folders, explicit historical import, downloads/duplicates, pause/recovery, desktop/mobile layout and API access checks.",

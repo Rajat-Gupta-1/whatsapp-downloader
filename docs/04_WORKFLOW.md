@@ -230,3 +230,8 @@ flowchart TD
 ## WF-012: Open and verify the standalone pilot
 
 The operator launches the desktop window, then scans the QR using Linked devices. The direct collector indexes only selected-group attachment descriptors and passes eligible notifications to the standard queue. Closing the window leaves the collector active. Reopening uses the same collector. Stop shuts it down without unlinking. On restart, the saved pilot link can reconnect. A recovery or date-range request checks the exposed index and reports incomplete coverage. Acceptance uses the two-group, pause, restart and history checks in [pilot verification](testing/STANDALONE_PILOT_VERIFICATION.md).
+
+
+### WF-012 gap correction
+
+Offline and history events now enter the normal queue as they arrive, including after the initial connection scan. The queue enforces normal monitoring periods. The installed background startup path honors consent and later opt-out. Interactive launch reuses the collector and opens the desktop window. Explicit Stop ends collection and the page clears stale connection controls. Actual sign-in and second-PC acceptance remain operator steps.

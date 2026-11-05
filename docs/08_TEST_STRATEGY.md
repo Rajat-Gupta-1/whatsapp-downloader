@@ -81,3 +81,6 @@ TASK-029 parent-reuse regression: compiled helper compares a known live process 
 
 
 TASK-031: Chrome+Edge/Edge-only/no-browser/explicit/environment discovery fixtures; settings preservation/reopen/invalid enum/missing browser/active state/unsafe settings rejection; authenticated API/origin/token and disabled live switching; UI selector via normal Connect and explicit recovery button; clean normal packaged CMD reaches QR with no custom executable/environment override; normal/Demo CMD duplicate keeps PID and authenticated Stop exits, no real account linked. Isolated installer hashes/retention and staff-PC QR pilot remain separate gates. File symlink fixture initially hit Windows EPERM; a supported directory-junction invalid-settings fixture now exercises rejection without changing Windows permissions.
+
+
+Desktop pilot checks include delayed append/history events, syncing acceptance, pause/pre-monitoring/unlink exclusion, caption/plain-text omission, native silent startup and WebView lifecycle, a fresh direct QR without linking, setup consent/opt-out in a disposable registry fixture, payload privacy/hashes and isolated QA install/upgrade/uninstall retention. Require actual Windows sign-in and staff-PC acceptance before wider rollout.

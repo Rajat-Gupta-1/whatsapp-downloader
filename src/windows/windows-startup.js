@@ -14,9 +14,9 @@ export function canManageWindowsStartup({ configuration, launcherPath, platform 
     return fs.realpathSync.native(configuration.dataRoot).toLowerCase() === fs.realpathSync.native(expected).toLowerCase();
   } catch { return false; }
 }
-export function createStartupRegistry({ executablePath = path.resolve(import.meta.dirname, "../../runtime/WindowsStartupEntry.exe"), fixtureKey, run = execute } = {}) {
+export function createStartupRegistry({ executablePath = path.resolve(import.meta.dirname, "../../runtime/WindowsStartupEntry.exe"), fixtureKey, desktopPilot = false, run = execute } = {}) {
   const fixtureArguments = fixtureKey ? ["--fixture-key", fixtureKey] : [];
-  const command = async args => run(executablePath, [...args, ...fixtureArguments], { windowsHide: true, timeout: 10000 });
+  const command = async args => run(executablePath, [...args, ...(desktopPilot ? ["--desktop-pilot"] : []), ...fixtureArguments], { windowsHide: true, timeout: 10000 });
   return {
     async read() {
       const { stdout } = await command(["query"]);

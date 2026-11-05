@@ -208,3 +208,8 @@ Important rollout distinction: previous1.6.4 fixed parent-PID recovery only; the
 ## 37. Standalone desktop pilot
 
 ADR-016 defines the separate source pilot. A WebView2 WinForms window renders the existing dashboard and the Node collector uses a receive-only Baileys adapter. The loopback API and downloader continue to enforce existing safeguards. The edition runs on port 3220 with its own data root and pilot-only download destinations. A bounded SQLite index holds exposed selected-group media descriptors for retry and partial history. A history result from this source never advances coverage. The production installer and dependency lock remain independent.
+
+
+## 38. Automatic desktop delivery and installation
+
+The operator-approved gap extension emits every validated selected attachment after its private index write, including syncing, append and history delivery. The shared downloader performs monitoring eligibility and durable acceptance. The direct source keeps incomplete history coverage. The native StandaloneLauncher owns the pilot sign-in command and opens a separate embedded window for interactive launch. WindowsStartup preserves setup revisions and opt-out using a pilot-specific registry value. Disposable fixture arguments are restricted outside Windows Run. The desktop build stages only allowlisted source, locked production packages, verified Node, WebView2 SDK files and native helpers. Separate installer identities protect pilot and browser data. Setup checks WebView2 availability and blocks active-runtime update/uninstall.

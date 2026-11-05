@@ -210,4 +210,17 @@ Explicit user request1 November2026. Phase Maintenance; P1; dependency027. PRD-N
 
 ### TASK-032 — Standalone desktop and direct WhatsApp pilot
 
+Stopped-screen follow-up. The reported pilot port was closed and its instance lock was gone. The revised page hides stale connected, unlink and QR controls when the collector is unavailable. Hidden UI verifies stopped text and removal of stale controls. Native and isolated CMD/QR/Stop checks passed.
+
+Operator Stop follow-up. Three real files saved, including one sent before the current collector started after Stop. The stopped button now retains a normal pointer and confirms stopped status. Native and hidden UI checks passed. Extended offline and date-range acceptance remain open.
+
+Group setup follow-up. Show validation and save results next to the group form, and resolve the suggested destination at submit time. The hidden UI regression held the preview request while a new group was saved to its suggested folder. Native suite passed all 179 checks.
+
+Explorer launch follow-up. Stage a verified Node runtime with the desktop build. The real CMD passed a cold launch, QR and Stop check with Node removed from PATH.
+
 Approved project-brief extension, PRD-FR-046, ADR-016, TRD §37 and WF-012. Dependency TASK-031. Deliver a separate source desktop build and direct receive adapter with private fixtures. Preserve group routing, pause, folder ownership and deduplication. Acceptance includes native and adapter regression, hidden desktop load/close/Stop, fresh QR, live attachment and recovery operator tests, and a resource comparison. Local fixtures, fresh QR and initial resource measurement passed. Remains TESTING pending linked-account acceptance, date-range coverage and connected comparison. Estimate L. See [pilot verification](docs/testing/STANDALONE_PILOT_VERIFICATION.md).
+
+
+#### Implementation milestone, 5 November
+
+Approved further gap corrections implemented. Offline append and history batches queue immediately under normal monitoring rules. The operator's new Stop/send/restart JPG saved automatically before manual search, verified by sent and process-start times. Native installed startup/duplicate-window/QR/Stop and fixture consent/opt-out passed. Core179, pilot4, hidden UI and final 2,295-file QA lifecycle/upgrade/uninstall retention passed. A separate unsigned1.7.0 candidate is available. Actual Windows sign-in, original-user UAC and second-PC acceptance keep TASK-032 TESTING. PRD-FR-046/047, TRD37/38, WF-011/012. [Evidence](docs/testing/STANDALONE_GAP_CORRECTIONS_2026-11-05.md).

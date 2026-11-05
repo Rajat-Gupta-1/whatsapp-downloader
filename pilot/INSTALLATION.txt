@@ -1,0 +1,21 @@
+Whatsapp downloader Desktop pilot 1.7.0
+
+This test candidate installs a standalone Windows dashboard and direct WhatsApp
+collector. Default program location is Program Files. Microsoft Edge WebView2
+Runtime is required for the dashboard. Open the Start menu shortcut and choose
+Connect WhatsApp to link this computer.
+
+Setup asks whether to run silently after Windows sign-in. This option starts
+unchecked. The dashboard also offers an opt-out. Start the normal shortcut once
+after a silent setup to apply its saved choice as the operator.
+
+Data and login stay in your private WhatsappDownloaderPilot app-data folder.
+Pilot downloads use its Downloads tree. Stop the inbox and close its window
+before upgrade or uninstall. Saved data survives uninstall.
+
+Offline deliveries use the usual group monitoring periods. Paused periods are
+excluded. Date-range requests check exposed attachment history and may report
+partial coverage. A direct WhatsApp link can expire and require linking again.
+
+Coordinate team updates manually. Verify a harmless sample and sign-in startup
+on each target computer before relying on collection.

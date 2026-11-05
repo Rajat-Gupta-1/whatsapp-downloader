@@ -53,3 +53,6 @@ Current1.6 ADR-014/TASK-026 supersedes first-run default startup and public bran
 2 November1.6.4: parent ownership includes UTC creation-time identity to reject a reused PID; exact-profile/held-handle/fail-closed guards retained. Operator host explicitly uses Chrome after Edge launch0/relaunch, saved login reused and live samples/background restart verified. Global default unchanged. Current state/report distinguish running repaired1.6.3 from packaged1.6.4.
 
 1.6.5: automatic browser discovery prefers installed Chrome then Edge; explicit executable configuration remains authoritative. A disconnected/error operator can persist a detected-browser enum through the guarded local API and reconnect. Packaged CMDs use the native launcher. ADR-015 records rationale; affected-PC acceptance is tracked separately from local fixture success.
+
+
+The approved desktop pilot now has a separate unsigned1.7.0 installer and its own startup value. Automatic offline/history batch queuing is implemented and passed one fresh operator Stop/send/restart sample. Original browser installations remain separate. [Gap correction evidence](testing/STANDALONE_GAP_CORRECTIONS_2026-11-05.md) distinguishes fixture/installed checks from remaining actual sign-in and second-PC tests.

@@ -12,7 +12,7 @@ import { prepareFolderPicker } from "./server/folder-chooser.js";
 import { HistoricalImports } from "./services/historical-imports.js";
 import { AutomaticConnection } from "./services/automatic-connection.js";
 import { MediaRetries } from "./services/media-retries.js";
-import { WindowsStartup, canManageWindowsStartup } from "./windows/windows-startup.js";
+import { WindowsStartup, canManageWindowsStartup, createStartupRegistry } from "./windows/windows-startup.js";
 import { standalonePilotRoot } from "./standalone-pilot.js";
 
 const startupOptions = readStartupOptions();
@@ -21,9 +21,10 @@ const configuration = readConfiguration({
   dataRoot: startupOptions.standalonePilot ? standalonePilotRoot() : startupOptions.dataRoot,
   standalonePilot: startupOptions.standalonePilot,
 });
-const launcherPath = path.join(projectFolder, "InboxLauncher.exe");
+const launcherPath = path.join(projectFolder, configuration.standalonePilot ? "StandaloneLauncher.exe" : "InboxLauncher.exe");
 const windowsStartup = new WindowsStartup({ launcherPath, stateFolder: configuration.stateFolder,
-  available: !configuration.standalonePilot && canManageWindowsStartup({ configuration, launcherPath }),
+  available: configuration.standalonePilot ? fs.existsSync(launcherPath) : canManageWindowsStartup({ configuration, launcherPath }),
+  registry: createStartupRegistry({ desktopPilot: Boolean(configuration.standalonePilot), fixtureKey: startupOptions.startupFixtureKey }),
 });
 if (startupOptions.configureStartup) {
   if (!windowsStartup.available) throw new Error("Startup setup is available only in the installed normal app.");

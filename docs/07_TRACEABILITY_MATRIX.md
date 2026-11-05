@@ -111,3 +111,4 @@ TASK-031 also extends FR-001/034/035/040/043. Target-computer screenshots are ob
 | Requirement | Component | Screen and workflow | Task | Verification and evidence |
 | --- | --- | --- | --- | --- |
 | PRD-FR-046 | WebView2 host, Baileys connection, separate root and attachment index | Dashboard, WF-012 | TASK-032 | Adapter fixtures, desktop smoke and fresh direct QR pass. Live account and recovery verification pending. [Local evidence](testing/STANDALONE_PILOT_VERIFICATION.md). |
+| PRD-FR-047 | Baileys batch delivery, downloader periods, native launcher and setup startup choice | Dashboard, WF-012 and WF-011 | TASK-032 | Offline batch fixtures and isolated launcher/setup tests pass. Fresh automatic offline and actual Windows sign-in acceptance pending. [Gap correction evidence](testing/STANDALONE_GAP_CORRECTIONS_2026-11-05.md). |

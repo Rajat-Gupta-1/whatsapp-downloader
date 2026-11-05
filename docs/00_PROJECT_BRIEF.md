@@ -4,6 +4,8 @@
 
 The operator approved a separate Windows pilot modeled on Plus One BI. A local WebView2 window shows the dashboard and a direct, receive-only Baileys socket connects by QR. Closing the window keeps the collector running. Use independent data and credentials, preserve routing and deduplication rules, and verify both missed-file and date-range recovery before considering replacement. Compare background resources against 1.6.5. Approval covers the pilot build and verification.
 
+On 5 November the operator authorized further gap corrections after review of automatic catch-up, silent sign-in startup and installer acceptance. This extends the separate pilot through an installable test candidate and the remaining operator tests.
+
 **Status:** APPROVED scope baseline — user authorized continuation on 28 October 2026 after this brief was presented for approval.
 
 **Prepared:** 27 October 2026, Asia/Kolkata.

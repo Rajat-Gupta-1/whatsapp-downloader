@@ -16,7 +16,6 @@ let lastGroups = "";
 let refreshing = false;
 let lastHistoryJobs = "";
 
-let suggestedDestination = false;
 let manuallyChosenDestination = false;
 let suggestionRequest = 0;
 let lastBrowserChoices = "";
@@ -46,7 +45,7 @@ function editGroup(group) {
   element("group-select").value = group.groupId;
   element("client-name").value = group.clientName;
   element("destination-folder").value = group.destinationPath;
-  suggestedDestination = false; manuallyChosenDestination = true;
+  manuallyChosenDestination = true;
   renderGroupOptions(currentState);
   element("destination-folder").focus();
 }
@@ -218,6 +217,7 @@ async function refresh() {
       disconnected: "Ready when you are",
     }[state.connection.state];
     element("connection-detail").textContent = state.connection.detail;
+    element("connect-button").hidden = false;
     element("qr-container").hidden = !state.connection.qrCode;
     if (state.connection.qrCode)
       element("qr-code").src = state.connection.qrCode;
@@ -249,6 +249,21 @@ async function refresh() {
 
     renderHistory(state);
   } catch (error) {
+    renderConnectionBrowser(null);
+    element("qr-container").hidden = true;
+    element("qr-code").removeAttribute("src");
+    element("connect-button").hidden = true;
+    element("unlink-account").hidden = true;
+    for (const id of ["refresh-groups", "run-recovery", "start-history-import"])
+      element(id).disabled = true;
+    if (stopRequested) {
+      clearInterval(refreshTimer);
+      element("stop-inbox").textContent = "Inbox stopped";
+      element("connection-title").textContent = "Inbox stopped";
+      element("connection-detail").textContent = "Open the app again to resume automatic downloads.";
+      showFeedback("Inbox stopped. Your saved files and WhatsApp login are retained.");
+      return;
+    }
     element("connection-title").textContent = "Control panel disconnected";
     element("connection-detail").textContent =
       "The collector is stopped or unavailable. Launch Whatsapp downloader again and refresh this page. Closing the browser alone does not stop collection.";
@@ -284,7 +299,7 @@ element("group-select").addEventListener("change", () => {
   );
   element("client-name").value = selectedGroup?.clientName || "";
   element("destination-folder").value = selectedGroup?.destinationPath || "";
-  manuallyChosenDestination = Boolean(selectedGroup); suggestedDestination = false;
+  manuallyChosenDestination = Boolean(selectedGroup);
   void suggestDestination();
 });
 
@@ -294,8 +309,8 @@ element("choose-folder").addEventListener("click", async () => {
   element("choose-folder").textContent = "Opening…";
   try {
     const result = await api("folders/choose", {}, 310000);
-    if (result.folderPath) { element("destination-folder").value = result.folderPath; manuallyChosenDestination = true; suggestedDestination = false; }
-  } catch (error) { showFeedback(error.message, true); }
+    if (result.folderPath) { element("destination-folder").value = result.folderPath; manuallyChosenDestination = true; }
+  } catch (error) { showFeedback(error.message, true, "group-feedback"); }
   finally { element("choose-folder").disabled = false; element("choose-folder").textContent = "Browse…"; }
 });
 
@@ -315,29 +330,54 @@ element("run-recovery").addEventListener("click", () =>
     "History check requested. Review each group’s result and the download activity.",
   ),
 );
-element("group-form").addEventListener("submit", (event) => {
+element("group-form").addEventListener("submit", async (event) => {
   event.preventDefault();
+  const save = element("save-client-group");
+  if (save.disabled) return;
   const groupId = element("group-select").value;
-  if (!groupId) { groupPicker.open(); showFeedback("Choose a WhatsApp group first.", true); return; }
+  if (!groupId) {
+    groupPicker.open();
+    showFeedback("Choose a WhatsApp group first. Refresh your groups if the list is empty.", true, "group-feedback");
+    return;
+  }
+  const clientName = element("client-name").value.trim();
+  if (!clientName || clientName.length > 100) {
+    showFeedback("Enter a client name between 1 and 100 characters.", true, "group-feedback");
+    element("client-name").focus();
+    return;
+  }
   const existing = currentState?.groups.find(
     (group) => group.groupId === groupId,
   );
-  void perform(async () => {
-    await api("groups/save", {
-      groupId,
-      clientName: element("client-name").value,
-      enabled: existing ? Boolean(existing.enabled) : true,
-      preserveMonitoring: true,
-      folderPath: element("destination-folder").value,
-      useSuggestedFolder: suggestedDestination,
-    });
-    element("group-form").reset();
-    suggestedDestination = false; manuallyChosenDestination = false; suggestionRequest++;
-    if (currentState) renderGroupOptions(currentState);
-  }, "Client group saved. Existing files and accepted work stay at their original destinations; new work uses the selected folder.");
+  const useSuggestedFolder = Boolean(!manuallyChosenDestination && currentState?.suggestedClientFolderRoot);
+  const typedFolder = element("destination-folder").value.trim();
+  if (!useSuggestedFolder && !typedFolder) {
+    showFeedback("Choose or enter an existing destination folder.", true, "group-feedback");
+    element("destination-folder").focus();
+    return;
+  }
+  save.disabled = true;
+  showFeedback("Saving client group…", false, "group-feedback");
+  try {
+    await perform(async () => {
+      // The preview request may still be pending when the operator clicks Save.
+      const folderPath = useSuggestedFolder
+        ? (await api("folders/suggest", { clientName })).folderPath : typedFolder;
+      await api("groups/save", {
+        groupId, clientName, folderPath, useSuggestedFolder,
+        enabled: existing ? Boolean(existing.enabled) : true,
+        preserveMonitoring: true,
+      });
+      element("group-form").reset();
+      manuallyChosenDestination = false; suggestionRequest++;
+      if (currentState) renderGroupOptions(currentState);
+    }, "Client group saved.", "group-feedback");
+  } finally {
+    save.disabled = false;
+  }
 });
 void refresh();
-setInterval(() => {
+const refreshTimer = setInterval(() => {
   void refresh();
 }, 2000);
 
@@ -352,26 +392,33 @@ async function suggestDestination() {
   const id = ++suggestionRequest;
   if (!currentState?.suggestedClientFolderRoot || manuallyChosenDestination) return;
   const name = element("client-name").value.trim();
-  if (!name) { element("destination-folder").value = ""; suggestedDestination = false; return; }
+  if (!name) { element("destination-folder").value = ""; return; }
   try {
     const result = await api("folders/suggest", { clientName: name });
     if (id !== suggestionRequest || manuallyChosenDestination) return;
     element("destination-folder").value = result.folderPath;
-    suggestedDestination = true;
-  } catch { /* Required inputs/server validation still protect Save. */ }
+  } catch { /* Save requests the current suggestion independently. */ }
 }
 element("client-name").addEventListener("input", () => { void suggestDestination(); });
-element("destination-folder").addEventListener("input", () => { manuallyChosenDestination = true; suggestedDestination = false; suggestionRequest++; });
+element("destination-folder").addEventListener("input", () => { manuallyChosenDestination = true; suggestionRequest++; });
 
 let stopRequested = false;
 element("stop-inbox").addEventListener("click", async () => {
-  if (stopRequested || !window.confirm("Stop automatic downloads on this computer? Saved files and login will be retained. Launch the app to resume; automatic startup also resumes at your next sign-in if enabled.")) return;
+  const button = element("stop-inbox");
+  if (button.disabled || !window.confirm("Stop automatic downloads on this computer? Saved files and login will be retained. Launch the app to resume; automatic startup also resumes at your next sign-in if enabled.")) return;
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = "Stopping inbox…";
   try {
     await api("app/stop", { confirm: true });
     stopRequested = true;
-    element("stop-inbox").disabled = true;
-    showFeedback("Inbox is stopping. Automatic downloads resume when you launch the app again, or after your next Windows sign-in if automatic startup is enabled. Saved files and login are retained.");
-  } catch (error) { showFeedback(error.message, true); }
+    showFeedback("Inbox is stopping. Wait for Inbox stopped before restarting.");
+    void refresh();
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = originalLabel;
+    showFeedback(error.message, true);
+  }
 });
 
 element("start-with-windows").addEventListener("change", async () => {

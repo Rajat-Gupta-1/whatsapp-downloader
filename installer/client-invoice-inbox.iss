@@ -8,7 +8,24 @@
   #define AppVersion "1.6.5"
 #endif
 
-#ifdef VerificationBuild
+#ifdef DesktopPilotBuild
+  #define LauncherName "StandaloneLauncher.exe"
+  #ifdef VerificationBuild
+    #define DisplayName "Whatsapp downloader Desktop pilot QA"
+    #define AppIdentity "{{9530B20B-529B-47D5-BF57-8AA25F93862E}"
+    #define DataDirectoryName "WhatsappDownloaderPilotQA"
+    #define UninstallRegistryKey "Software\Microsoft\Windows\CurrentVersion\Uninstall\{9530B20B-529B-47D5-BF57-8AA25F93862E}_is1"
+    #define OutputSuffix "-verification"
+  #else
+    #define DisplayName "Whatsapp downloader Desktop pilot"
+    #define AppIdentity "{{6C09AC7D-0D56-4ACD-B9F8-83F10A18F74C}"
+    #define DataDirectoryName "WhatsappDownloaderPilot"
+    #define UninstallRegistryKey "Software\Microsoft\Windows\CurrentVersion\Uninstall\{6C09AC7D-0D56-4ACD-B9F8-83F10A18F74C}_is1"
+    #define OutputSuffix ""
+  #endif
+#else
+  #define LauncherName "InboxLauncher.exe"
+  #ifdef VerificationBuild
   #define DisplayName "Whatsapp downloader QA"
   #define AppIdentity "{{B642BF11-2779-4975-A934-5EF1BB82C183}"
   #define DataDirectoryName "ClientInvoiceInboxQA"
@@ -20,6 +37,7 @@
   #define DataDirectoryName "ClientInvoiceInbox"
   #define UninstallRegistryKey "Software\Microsoft\Windows\CurrentVersion\Uninstall\{D4390D54-3B13-4C44-9695-4A80755BFDB7}_is1"
   #define OutputSuffix ""
+  #endif
 #endif
 
 [Setup]
@@ -40,7 +58,11 @@ ArchitecturesAllowed=x64compatible and not arm64
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir={#OutputDirectory}
+#ifdef DesktopPilotBuild
+OutputBaseFilename=WhatsappDownloader-DesktopPilot-Setup-{#AppVersion}-x64{#OutputSuffix}
+#else
 OutputBaseFilename=WhatsappDownloader-Setup-{#AppVersion}-x64{#OutputSuffix}
+#endif
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -59,28 +81,38 @@ Name: "backgroundstartup"; Description: "Allow Whatsapp downloader to run silent
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 
 [Files]
+#ifdef DesktopPilotBuild
+Source: "{#PayloadDirectory}\runtime\DesktopWindow.exe"; Flags: dontcopy
+Source: "{#PayloadDirectory}\runtime\Microsoft.Web.WebView2.Core.dll"; Flags: dontcopy
+Source: "{#PayloadDirectory}\runtime\Microsoft.Web.WebView2.WinForms.dll"; Flags: dontcopy
+Source: "{#PayloadDirectory}\runtime\WebView2Loader.dll"; Flags: dontcopy
+#endif
 Source: "{#PayloadDirectory}\*"; Excludes: "config\default-settings.json"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#PayloadDirectory}\config\default-settings.json"; DestDir: "{app}\config"; Flags: ignoreversion; AfterInstall: WriteStartupChoice
 
 [Icons]
-Name: "{autoprograms}\{#DisplayName}"; Filename: "{app}\InboxLauncher.exe"; WorkingDir: "{app}"; IconFilename: "{app}\public\logo.ico"
+Name: "{autoprograms}\{#DisplayName}"; Filename: "{app}\{#LauncherName}"; WorkingDir: "{app}"; IconFilename: "{app}\public\logo.ico"
 ; Demo remains available deliberately through Try Demo.cmd, not a confusing default shortcut.
-Name: "{autodesktop}\{#DisplayName}"; Filename: "{app}\InboxLauncher.exe"; WorkingDir: "{app}"; Tasks: desktopicon; IconFilename: "{app}\public\logo.ico"
+Name: "{autodesktop}\{#DisplayName}"; Filename: "{app}\{#LauncherName}"; WorkingDir: "{app}"; Tasks: desktopicon; IconFilename: "{app}\public\logo.ico"
 
 [InstallDelete]
 #ifndef VerificationBuild
+#ifndef DesktopPilotBuild
 Type: files; Name: "{autoprograms}\Client Invoice Inbox.lnk"
 Type: files; Name: "{autoprograms}\Client Invoice Inbox Demo.lnk"
 Type: files; Name: "{autodesktop}\Client Invoice Inbox.lnk"
 #endif
+#endif
 Type: files; Name: "{autoprograms}\{#DisplayName} Demo.lnk"
 
 [Run]
-Filename: "{app}\InboxLauncher.exe"; Parameters: "--configure-startup"; Flags: runhidden waituntilterminated runasoriginaluser skipifsilent
-Filename: "{app}\InboxLauncher.exe"; Description: "Start Whatsapp downloader"; Flags: shellexec postinstall nowait skipifsilent runasoriginaluser
+Filename: "{app}\{#LauncherName}"; Parameters: "--configure-startup"; Flags: runhidden waituntilterminated runasoriginaluser skipifsilent
+Filename: "{app}\{#LauncherName}"; Description: "Start Whatsapp downloader"; Flags: shellexec postinstall nowait skipifsilent runasoriginaluser
 
 [UninstallRun]
-Filename: "{app}\InboxLauncher.exe"; Parameters: "--remove-startup"; Flags: runhidden waituntilterminated; RunOnceId: "RemoveOwnWindowsStartup"
+#ifndef VerificationBuild
+Filename: "{app}\{#LauncherName}"; Parameters: "--remove-startup"; Flags: runhidden waituntilterminated; RunOnceId: "RemoveOwnWindowsStartup"
+#endif
 
 [UninstallDelete]
 Type: files; Name: "{app}\config\startup-choice.json"
@@ -171,9 +203,24 @@ begin
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
-var PreviousFolder: String; CurrentRoot, OtherRoot: Integer;
+var PreviousFolder: String; CurrentRoot, OtherRoot, RuntimeExit: Integer;
 begin
   Result := '';
+#ifdef DesktopPilotBuild
+  ExtractTemporaryFile('DesktopWindow.exe');
+  ExtractTemporaryFile('Microsoft.Web.WebView2.Core.dll');
+  ExtractTemporaryFile('Microsoft.Web.WebView2.WinForms.dll');
+  ExtractTemporaryFile('WebView2Loader.dll');
+  if not Exec(ExpandConstant('{tmp}\DesktopWindow.exe'), '--check-runtime', ExpandConstant('{tmp}'),
+    SW_HIDE, ewWaitUntilTerminated, RuntimeExit) then begin
+    Result := 'The desktop prerequisite check could not start. Check Windows policy and install Microsoft Edge WebView2 Runtime, then run setup again.';
+    Exit;
+  end;
+  if RuntimeExit <> 0 then begin
+    Result := 'Microsoft Edge WebView2 Runtime is required. Install it from https://developer.microsoft.com/microsoft-edge/webview2/ and run this setup again.';
+    Exit;
+  end;
+#endif
   if IsAdminInstallMode then begin CurrentRoot := HKLM; OtherRoot := HKCU; end
   else begin CurrentRoot := HKCU; OtherRoot := HKLM; end;
   if RegKeyExists(OtherRoot, '{#UninstallRegistryKey}') then begin

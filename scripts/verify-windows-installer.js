@@ -6,20 +6,22 @@ import net from "node:net";
 import { spawn, execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { pathToFileURL } from "node:url";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
+import { createStartupRegistry } from "../src/windows/windows-startup.js";
 
 const run = promisify(execFile);
 const project = path.resolve(import.meta.dirname, "..");
 if (!process.argv.includes("--isolated-identity"))
   throw new Error("Installer verification requires --isolated-identity and a QA verification build. The regular staff installer must not be installed by automated tests.");
-const packageVersion = JSON.parse(fs.readFileSync(path.join(project, "package.json"), "utf8")).version;
-const installerArgument = process.argv.slice(2).find(argument => argument !== "--isolated-identity");
+const desktopPilot = process.argv.includes("--desktop-pilot");
+const packageVersion = JSON.parse(fs.readFileSync(path.join(project, desktopPilot ? "pilot/package.json" : "package.json"), "utf8")).version;
+const installerArgument = process.argv.slice(2).find(argument => !["--isolated-identity", "--desktop-pilot"].includes(argument));
 const installer = path.resolve(installerArgument ?? path.join(project, `.build/verification-installers/WhatsappDownloader-Setup-${packageVersion}-x64-verification.exe`));
 if (!path.basename(installer).endsWith("-verification.exe"))
   throw new Error("Select the QA verification installer, not the regular staff installer.");
-const displayName = "Whatsapp downloader QA";
-const appGuid = "{B642BF11-2779-4975-A934-5EF1BB82C183}";
+const displayName = desktopPilot ? "Whatsapp downloader Desktop pilot QA" : "Whatsapp downloader QA";
+const appGuid = desktopPilot ? "{9530B20B-529B-47D5-BF57-8AA25F93862E}" : "{B642BF11-2779-4975-A934-5EF1BB82C183}";
 const registryKey = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" + appGuid + "_is1";
 try {
   await run("reg.exe", ["query", registryKey], { windowsHide: true });
@@ -38,7 +40,77 @@ const application = path.join(root, "Program files with spaces");
 const dataRoot = path.join(root, "Operator data with spaces");
 let child;
 let childExit;
+let desktopRequest;
 const report = { startedAt: new Date().toISOString(), temporaryRoot: root, realAccountUsed: false, isolatedIdentity: true };
+const startupFixtureKey = desktopPilot ? "Software\\ClientInvoiceInboxTests\\Startup-" + randomUUID() : null;
+const desktopData = path.join(root, "Desktop operator localappdata");
+const desktopLock = path.join(desktopData, "WhatsappDownloaderPilot/.local/instance.lock");
+
+async function stopDesktop() {
+  if (!desktopRequest) return;
+  try { await desktopRequest("app/stop", { confirm: true }); }
+  catch { /* The collector may already have stopped. */ }
+  for (let attempt = 0; attempt < 60 && fs.existsSync(desktopLock); attempt++)
+    await new Promise(resolve => setTimeout(resolve, 100));
+  assert.equal(fs.existsSync(desktopLock), false, "The isolated desktop collector must stop.");
+  desktopRequest = null;
+}
+
+async function verifyDesktopLauncher(enabled) {
+  const environment = { ...process.env, LOCALAPPDATA: desktopData,
+    INBOX_STARTUP_FIXTURE_KEY: startupFixtureKey, PATH: path.join(process.env.SystemRoot, "System32") };
+  await run(path.join(application, "StandaloneLauncher.exe"), ["--background"], { env: environment, windowsHide: true, timeout: 30000 });
+  if (!enabled) {
+    assert.equal(fs.existsSync(desktopLock), false);
+    report.desktopBackgroundOptOutHonored = true;
+    return;
+  }
+  const url = "http://127.0.0.1:3220";
+  const page = await fetch(url);
+  assert.equal(page.headers.get("x-inbox-edition"), "standalone-pilot");
+  const token = (await page.text()).match(/name="inbox-token" content="([a-f0-9]+)"/)[1];
+  desktopRequest = async (route, body) => {
+    const response = await fetch(url + "/api/" + route, {
+      method: body === undefined ? "GET" : "POST",
+      headers: { "x-inbox-token": token, origin: url, "content-type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(3000),
+    });
+    assert.ok(response.ok);
+    return response.json();
+  };
+  const initial = await desktopRequest("state");
+  assert.equal(fs.realpathSync.native(initial.downloadFolder).toLowerCase(),
+    fs.realpathSync.native(path.join(desktopData, "WhatsappDownloaderPilot/downloads")).toLowerCase());
+  assert.equal(initial.connection.state, "disconnected");
+  assert.equal(initial.windowsStartup.registered, true);
+  const processId = fs.readFileSync(desktopLock, "utf8");
+  await run(path.join(application, "StandaloneLauncher.exe"), ["--verify"], { env: environment, windowsHide: true, timeout: 40000 });
+  assert.equal(fs.readFileSync(desktopLock, "utf8"), processId);
+  await desktopRequest("connect", {});
+  let reachedQr = false;
+  for (let attempt = 0; attempt < 90; attempt++) {
+    const state = await desktopRequest("state");
+    if (state.connection.state === "qr") { reachedQr = true; break; }
+    if (["error", "linkRequired"].includes(state.connection.state)) throw new Error(state.connection.detail);
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  }
+  assert.ok(reachedQr, "The installed direct socket must reach QR.");
+  await stopDesktop();
+  report.desktopQuietStartupWindowAndQrPassed = true;
+}
+
+async function verifyDesktopStartup(enabled) {
+  const executablePath = path.join(application, "runtime/WindowsStartupEntry.exe");
+  const registry = createStartupRegistry({ executablePath, desktopPilot: true, fixtureKey: startupFixtureKey });
+  await run(path.join(application, "runtime/node.exe"), [
+    path.join(application, "src/main.js"), "--standalone-pilot", "--configure-startup", "--startup-fixture-key", startupFixtureKey,
+  ], { windowsHide: true, timeout: 15000, env: { ...process.env, LOCALAPPDATA: desktopData } });
+  const value = await registry.read();
+  assert.equal(value, enabled ? '"' + path.join(application, "StandaloneLauncher.exe") + '" --background' : null);
+  const preference = JSON.parse(fs.readFileSync(path.join(desktopData, "WhatsappDownloaderPilot/.local/startup-preferences.json"), "utf8"));
+  assert.equal(preference.enabled, enabled);
+  report[enabled ? "desktopStartupConsentAppliedInFixture" : "desktopStartupOptOutAppliedInFixture"] = true;
+}
 
 async function setup(name, destination = application) {
   await run(installer, ["/CURRENTUSER", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/NOICONS",
@@ -122,6 +194,11 @@ try {
   }
   report.installPassed = true;
   report.installedFilesVerified = manifest.files.length;
+  if (desktopPilot) {
+    fs.mkdirSync(desktopData, { recursive: true });
+    await verifyDesktopStartup(true);
+    await verifyDesktopLauncher(true);
+  }
   let request = await startDemo();
   await assert.rejects(() => setup("blocked-running-upgrade"), error => Number.isInteger(error.code) && error.code > 0);
   report.runningUpgradeBlocked = true;
@@ -156,6 +233,10 @@ try {
   const updatedChoice = JSON.parse(fs.readFileSync(path.join(application,"config/startup-choice.json"),"utf8"));
   assert.equal(updatedChoice.enabled,false); assert.notEqual(updatedChoice.revision,initialChoice.revision);
   report.setupBackgroundOptOutRecorded = true;
+  if (desktopPilot) {
+    await verifyDesktopStartup(false);
+    await verifyDesktopLauncher(false);
+  }
   assert.equal(JSON.parse(fs.readFileSync(settingsPath, "utf8")).maximumDownloadAttempts, 7);
   request = await startDemo();
   state = await request("state");
@@ -181,6 +262,8 @@ try {
   report.failure = error.message;
   throw error;
 } finally {
+  try { await stopDesktop(); }
+  catch (error) { report.cleanupFailure = error.message; }
   try { await stopDemo(); }
   catch (error) { report.cleanupFailure = error.message; }
   try {
@@ -190,8 +273,15 @@ try {
     }
   } catch (error) { report.cleanupFailure = error.message; }
   report.finishedAt = new Date().toISOString();
+  if (startupFixtureKey) {
+    try {
+      await run("reg.exe", ["DELETE", "HKCU\\" + startupFixtureKey, "/f"], { windowsHide: true });
+    } catch (error) {
+      if (error.code !== 1) report.cleanupFailure = "Disposable startup fixture cleanup failed.";
+    }
+  }
   fs.mkdirSync(path.join(project, "test-results"), { recursive: true });
-  fs.writeFileSync(path.join(project, "test-results/distribution-lifecycle.json"), JSON.stringify(report, null, 2));
+  fs.writeFileSync(path.join(project, desktopPilot ? "test-results/desktop-distribution-lifecycle.json" : "test-results/distribution-lifecycle.json"), JSON.stringify(report, null, 2));
 }
 if (report.cleanupFailure) throw new Error(`Installer test cleanup failed: ${report.cleanupFailure}`);
 console.log(JSON.stringify(report, null, 2));

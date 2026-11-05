@@ -104,7 +104,7 @@
           Choose an existing folder reserved for each group. Changing a destination
           leaves old files and already queued work in their original folders.
         </p>
-        <form id="group-form" class="group-form">
+        <form id="group-form" class="group-form" novalidate>
           <div class="group-picker-field">
             <span id="group-picker-label">WhatsApp group</span>
             <div id="group-picker" class="group-picker">
@@ -136,10 +136,11 @@
               <button id="choose-folder" type="button" class="secondary">Browse…</button></span>
             <small>Live files go directly here; date-range files get a folder named for the selected dates. Other groups cannot share or overlap this folder.</small>
           </label>
-          <button class="primary" type="submit">
+          <button id="save-client-group" class="primary" type="submit">
             Add client group <span>+</span>
           </button>
         </form>
+        <p id="group-feedback" role="status" aria-live="polite" hidden></p>
         <div id="group-list" class="group-list"></div>
         <div class="folder-root">
           <span>DEFAULT / LEGACY ROOT</span><code id="download-root"></code>

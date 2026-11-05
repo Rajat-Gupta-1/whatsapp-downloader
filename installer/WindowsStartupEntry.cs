@@ -12,16 +12,20 @@ internal static class WindowsStartupEntry {
         string subkey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         string name = "ClientInvoiceInbox";
         string value = null;
+        bool desktopPilot = false, fixture = false;
         for (int index = 1; index < arguments.Length; index++) {
             if (arguments[index] == "--fixture-key" && index + 1 < arguments.Length) {
                 subkey = arguments[++index];
                 if (!Regex.IsMatch(subkey, @"^Software\\ClientInvoiceInboxTests\\Startup-[a-fA-F0-9-]{36}$")) return 2;
-                name = "FixtureOnly";
+                fixture = true;
+            } else if (arguments[index] == "--desktop-pilot") {
+                desktopPilot = true;
             } else if (arguments[index] == "--value" && index + 1 < arguments.Length) {
                 try { value = Encoding.UTF8.GetString(Convert.FromBase64String(arguments[++index])); }
                 catch { return 2; }
             } else return 2;
         }
+        name = fixture ? "FixtureOnly" : desktopPilot ? "WhatsappDownloaderPilot" : "ClientInvoiceInbox";
         try {
             if (action == "query") {
                 using (var key = Registry.CurrentUser.OpenSubKey(subkey, false)) {

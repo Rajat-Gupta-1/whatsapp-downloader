@@ -17,20 +17,20 @@ window.createControlPanel = function createControlPanel(refresh) {
     return result;
   }
 
-  function showFeedback(message, error = false) {
-    const feedback = element("feedback");
+  function showFeedback(message, error = false, feedbackId = "feedback") {
+    const feedback = element(feedbackId);
     feedback.textContent = message;
     feedback.classList.toggle("error", error);
     feedback.hidden = false;
   }
 
-  async function perform(action, successMessage) {
+  async function perform(action, successMessage, feedbackId) {
     try {
       await action();
-      if (successMessage) showFeedback(successMessage);
+      if (successMessage) showFeedback(successMessage, false, feedbackId);
       await refresh();
     } catch (error) {
-      showFeedback(error.message, true);
+      showFeedback(error.message, true, feedbackId);
     }
   }
 

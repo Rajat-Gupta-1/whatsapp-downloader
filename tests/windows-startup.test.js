@@ -110,6 +110,12 @@ test("native registry adapter reads/writes/removes only a disposable test value 
   const command = '"C:\\Fixture café 印 program with spaces\\InboxLauncher.exe" --background';
   await registry.write(command); assert.equal(await registry.read(), command);
   await registry.remove(); assert.equal(await registry.read(), null);
+  const desktopRegistry = createStartupRegistry({ executablePath, fixtureKey, desktopPilot: true });
+  const desktopCommand = '"C:\\Fixture Desktop\\StandaloneLauncher.exe" --background';
+  await desktopRegistry.write(desktopCommand);
+  assert.equal(await desktopRegistry.read(), desktopCommand);
+  await desktopRegistry.remove();
+  assert.equal(await registry.read(), null);
   const untouched = await run("reg.exe", ["QUERY", key, "/v", "Unrelated"], { windowsHide: true });
   assert.match(untouched.stdout, /retained/);
 });

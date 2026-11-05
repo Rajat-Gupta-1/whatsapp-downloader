@@ -1,5 +1,12 @@
 # Changelog
 
+## Desktop pilot1.7.0, 5 November2026
+
+- Queue offline append deliveries and late history batches automatically, preserving monitoring-period checks.
+- Add separate native desktop launch and consent-based silent sign-in startup with opt-out.
+- Build an isolated Desktop pilot installer with WebView2 prerequisite checks and retained pilot data.
+- Core179/pilot4 and isolated installer tests passed. A new real offline sample saved automatically. Actual sign-in and second-PC acceptance remain open.
+
 ## Staff-browser recovery candidate —1.6.5,3 November2026
 
 - Prefer installed Chrome automatically; preserve explicit browser settings and add guarded browser choice/save/reconnect.

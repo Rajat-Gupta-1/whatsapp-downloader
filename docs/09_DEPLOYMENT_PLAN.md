@@ -65,3 +65,8 @@ Use the WhatsappDownloader-Setup-1.6.0-x64.exe candidate and adjacent checksum. 
 ## 1.6.5 staff pilot
 
 Use the regular1.6.5 installer and matching checksum. Stop/back up, retain program folder/scope, then open the normal shortcut and Connect. If needed choose Google Chrome and Use browser & connect. Preserve retained data/session. Confirm affected-PC QR, harmless save/duplicate and reconnect before wider rollout. Current-machine tests are documented in testing/STAFF_BROWSER_VERIFICATION_2026-11-03.md; they do not certify that PC.
+
+
+## Desktop pilot1.7.0
+
+Stop the source pilot and close its window, then install the Desktop pilot candidate in the same selected program scope/location on later upgrades. Setup defaults to Program Files and offers unchecked sign-in background permission. WebView2 Runtime is checked before installation. Use the Desktop pilot shortcut, review login/group destinations and verify a harmless sample. Saved pilot data survives uninstall. Apply manual coordinator updates with matching checksum. Actual sign-in and second-PC validation remain release gates.
