@@ -15,8 +15,10 @@ const project = path.resolve(import.meta.dirname, "..");
 if (!process.argv.includes("--isolated-identity"))
   throw new Error("Installer verification requires --isolated-identity and a QA verification build. The regular staff installer must not be installed by automated tests.");
 const desktopPilot = process.argv.includes("--desktop-pilot");
+const brandingOnly = process.argv.includes("--branding-only");
+if (brandingOnly && !desktopPilot) throw new Error("Branding verification requires the desktop pilot identity.");
 const packageVersion = JSON.parse(fs.readFileSync(path.join(project, desktopPilot ? "pilot/package.json" : "package.json"), "utf8")).version;
-const installerArgument = process.argv.slice(2).find(argument => !["--isolated-identity", "--desktop-pilot"].includes(argument));
+const installerArgument = process.argv.slice(2).find(argument => !["--isolated-identity", "--desktop-pilot", "--branding-only"].includes(argument));
 const installer = path.resolve(installerArgument ?? path.join(project, `.build/verification-installers/WhatsappDownloader-Setup-${packageVersion}-x64-verification.exe`));
 if (!path.basename(installer).endsWith("-verification.exe"))
   throw new Error("Select the QA verification installer, not the regular staff installer.");
@@ -197,7 +199,7 @@ try {
   if (desktopPilot) {
     fs.mkdirSync(desktopData, { recursive: true });
     await verifyDesktopStartup(true);
-    await verifyDesktopLauncher(true);
+    if (!brandingOnly) await verifyDesktopLauncher(true);
   }
   let request = await startDemo();
   await assert.rejects(() => setup("blocked-running-upgrade"), error => Number.isInteger(error.code) && error.code > 0);
@@ -235,7 +237,7 @@ try {
   report.setupBackgroundOptOutRecorded = true;
   if (desktopPilot) {
     await verifyDesktopStartup(false);
-    await verifyDesktopLauncher(false);
+    if (!brandingOnly) await verifyDesktopLauncher(false);
   }
   assert.equal(JSON.parse(fs.readFileSync(settingsPath, "utf8")).maximumDownloadAttempts, 7);
   request = await startDemo();

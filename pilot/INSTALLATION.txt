@@ -1,4 +1,4 @@
-Whatsapp downloader Desktop pilot 1.7.0
+Whatsapp downloader Desktop pilot 1.7.1
 
 This test candidate installs a standalone Windows dashboard and direct WhatsApp
 collector. Default program location is Program Files. Microsoft Edge WebView2

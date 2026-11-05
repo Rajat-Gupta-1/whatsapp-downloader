@@ -71,8 +71,16 @@ TASK-031 COMPLETED against local fixture/build acceptance. Automatic selection n
 
 ## Standalone desktop pilot
 
-TASK-032 remains TESTING. The separate 1.7.0 Desktop pilot installer is built with a direct Baileys socket and embedded WebView2 dashboard. Catch-up now queues offline append deliveries and late history batches automatically through existing monitoring rules. The operator Stop/send/restart test passed on 5 November. A JPG sent about 45 seconds before collector startup saved automatically, bringing the saved count to 11 with zero pending or failed. The source pilot is connected and running. Text-only messages are ignored and attachment captions are omitted.
+TASK-032 remains TESTING. The separate 1.7.1 Desktop pilot installer is built with a direct Baileys socket and embedded WebView2 dashboard. Catch-up now queues offline append deliveries and late history batches automatically through existing monitoring rules. The operator Stop/send/restart test passed on 5 November. A JPG sent about 45 seconds before collector startup saved automatically, bringing the saved count to 11 with zero pending or failed. The source pilot is connected and running. Text-only messages are ignored and attachment captions are omitted.
 
 The final payload has 2,295 files and 46 current source assets verified. Core179 and pilot4 fixtures, hidden UI/security, native installed background launch/duplicate window/fresh QR/Stop and isolated consent/upgrade/uninstall retention passed. Pilot production dependency audit found zero known advisories. Actual Windows sign-in, UAC/original-user setup and independent staff-PC acceptance remain open. No automatic production installation was performed.
 
-Use dist/WhatsappDownloader-DesktopPilot-Setup-1.7.0-x64.exe for a controlled pilot. It preserves the separate WhatsappDownloaderPilot root, asks unchecked background permission and checks WebView2 Runtime before installation. Installer is unsigned. The browser edition remains a separate candidate. See [gap correction verification](testing/STANDALONE_GAP_CORRECTIONS_2026-11-05.md). Next step is installer/operator and clean staff-PC acceptance, with actual sign-in startup. Historical coverage continues to report incomplete when the socket exposes only indexed attachments.
+Use dist/WhatsappDownloader-DesktopPilot-Setup-1.7.1-x64.exe for a controlled pilot. It preserves the separate WhatsappDownloaderPilot root, asks unchecked background permission and checks WebView2 Runtime before installation. Installer is unsigned. The browser edition remains a separate candidate. See [gap correction verification](testing/STANDALONE_GAP_CORRECTIONS_2026-11-05.md). Next step is installer/operator and clean staff-PC acceptance, with actual sign-in startup. Historical coverage continues to report incomplete when the socket exposes only indexed attachments.
+
+
+## Desktop branding1.7.1
+
+A chat/download/folder logo now appears in the dashboard, window, shortcuts and setup. Seven PNG-in-ICO sizes cover16–256px. A hidden native window check loaded successfully and retained the current collector. Version1.7.1 is the current Desktop pilot candidate. [Preview](ui/downloader-logo.png).
+
+
+Branding verification passed179 native checks, hidden embedded-window load, final payload/signatures/source matching and isolated QA install/upgrade/uninstall retention with disposable startup consent checks. The1.7.1 branding-only lifecycle reused the previously verified direct socket behavior and kept the operator collector running. Final installer SHA-256 e22c7a5f556165361cc4b7e861fd7f7c2591541e6f5098731858db58630dd2a2,34,686,325 bytes. Actual sign-in and second-PC gates remain open.

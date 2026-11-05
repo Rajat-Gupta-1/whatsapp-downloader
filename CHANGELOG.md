@@ -121,3 +121,10 @@ Quiet native installed startup and confirmed graceful Stop; Program Files defaul
 ## 1.5.0 — 31 October 2026
 
 91 inclusive-day limit/custom range dialog; explicit authorized user-only silent sign-in startup with opt-out and duplicate suppression; saved-session automatic network retry and office catch-up visibility. Schema5 consistent pre-upgrade snapshot adds bounded durable delayed lookup/media retries, prioritizing new live work and preserving original destinations; safety failures do not automatically retry. Activity status filter/next retry, Unicode-safe native startup helper and scoped uninstall cleanup. No npm dependency change; actual logon/live and independent-machine acceptance remain separate.
+
+
+## Desktop pilot1.7.1, 5 November2026
+
+- Add the chat/download/folder logo in the dashboard and native window, launcher, shortcuts and installer.
+- Generate antialiased Windows icon sizes from16 to256px.
+- Reuse an identical verified Node binary during a source build when that runtime is already running.

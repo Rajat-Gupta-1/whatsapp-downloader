@@ -1,6 +1,6 @@
 # Standalone Windows pilot
 
-Version 1.7.0 has a separate Desktop pilot installer under dist. Stop the source collector and close its desktop window before installing. Setup offers unchecked background permission, with a dashboard opt-out. [Gap correction verification](../docs/testing/STANDALONE_GAP_CORRECTIONS_2026-11-05.md) records the automatic catch-up and installer results.
+Version 1.7.1 has a separate Desktop pilot installer under dist. Stop the source collector and close its desktop window before installing. Setup offers unchecked background permission, with a dashboard opt-out. [Gap correction verification](../docs/testing/STANDALONE_GAP_CORRECTIONS_2026-11-05.md) records the automatic catch-up and installer results.
 
 This source pilot opens the downloader dashboard in a Windows window. Microsoft WebView2 renders the dashboard while it is open. The Baileys collector connects directly to WhatsApp and can keep running after the window closes.
 

@@ -135,3 +135,8 @@ ADR-014 supersedes optional manual dates and QR troubleshooting-card placement. 
 
 
 1.6.5 connection card: Connection browser selector lists Automatic (Chrome first), detected Chrome/Edge, and a disabled Custom label for an existing custom path. No executable paths shown. Selection and Use browser & connect are disabled during ready/connecting/syncing/QR/unlinking or active attempts; they are available while disconnected/error. Normal Connect applies a changed selection too. Show a short retained-login/possible QR linking explanation. Code0 errors point to these controls. Mobile controls wrap without horizontal overflow. Demo normally hides these controls; hidden UI tests inject fictional browser choices only.
+
+
+## Desktop logo refinement
+
+The approved logo uses a cream chat bubble, dark download arrow and mint folder on the existing dark-green rounded square. The SVG appears in the dashboard. The Windows icon embeds seven antialiased sizes from 16 to 256 pixels. The desktop window explicitly uses its executable icon. [Logo preview](ui/downloader-logo.png).

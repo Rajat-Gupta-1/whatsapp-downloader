@@ -224,3 +224,8 @@ Approved project-brief extension, PRD-FR-046, ADR-016, TRD §37 and WF-012. Depe
 #### Implementation milestone, 5 November
 
 Approved further gap corrections implemented. Offline append and history batches queue immediately under normal monitoring rules. The operator's new Stop/send/restart JPG saved automatically before manual search, verified by sent and process-start times. Native installed startup/duplicate-window/QR/Stop and fixture consent/opt-out passed. Core179, pilot4, hidden UI and final 2,295-file QA lifecycle/upgrade/uninstall retention passed. A separate unsigned1.7.0 candidate is available. Actual Windows sign-in, original-user UAC and second-PC acceptance keep TASK-032 TESTING. PRD-FR-046/047, TRD37/38, WF-011/012. [Evidence](docs/testing/STANDALONE_GAP_CORRECTIONS_2026-11-05.md).
+
+
+#### Desktop logo milestone, 5 November
+
+User requested a suitable app logo. Updated SVG, generated seven Windows icon sizes, and assigned the native window icon. Desktop pilot version1.7.1 includes the branding update. Native, embedded-window, payload and isolated branding lifecycle evidence is recorded in the current state. Remaining sign-in and staff-PC acceptance gates apply.

@@ -10,6 +10,7 @@ const nodeRelease = "node-v24.22.2-win-x64";
 const nodeArchiveHash = "ca1bff5d8ead13c9f2ea404a176db46bd430704d5b5113734049fa365e7799e2";
 const output = path.join(projectFolder, ".build", "desktop-pilot");
 fs.mkdirSync(output, { recursive: true });
+execFileSync(process.execPath, [path.join(projectFolder, "scripts/packaging/build-app-icon.js")], { stdio: "inherit" });
 async function prepareArchive(location, url, expectedHash) {
   if (!fs.existsSync(location)) {
     const result = await fetch(url, { signal: AbortSignal.timeout(60000) });
@@ -71,7 +72,9 @@ try {
   fs.writeFileSync(stagedNode, execFileSync("tar.exe", ["-xOf", nodeArchive, nodeRelease + "/node.exe"], { maxBuffer: 128 * 1024 * 1024 }));
   verifyPublisher(stagedNode, "OpenJS|Node.js");
   fs.writeFileSync(path.join(runtime, "LICENSE.txt"), execFileSync("tar.exe", ["-xOf", nodeArchive, nodeRelease + "/LICENSE"]));
-  fs.renameSync(stagedNode, node);
+  const existingHash = fs.existsSync(node) ? createHash("sha256").update(fs.readFileSync(node)).digest("hex") : null;
+  const stagedHash = createHash("sha256").update(fs.readFileSync(stagedNode)).digest("hex");
+  if (existingHash !== stagedHash) fs.renameSync(stagedNode, node);
 } finally {
   if (fs.existsSync(stagedNode)) fs.unlinkSync(stagedNode);
 }
