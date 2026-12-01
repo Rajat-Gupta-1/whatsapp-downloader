@@ -1,6 +1,6 @@
 # Standalone Windows pilot
 
-The office installer is Whatsapp downloader Desktop 1.7.3 under dist. Stop the collector and close its window before installing. Fresh setup offers unchecked background permission, with a dashboard opt-out. Desktop setup upgrades the 1.7.2 pilot installation in place and keeps its startup choice. Use Update app on Overview for the team procedure. [Gap correction verification](../docs/testing/STANDALONE_GAP_CORRECTIONS_2026-11-05.md) records the automatic catch-up results.
+The office installer is Whatsapp downloader Desktop 1.8.2 under dist. Stop the collector and close its window before installing. Fresh setup offers unchecked background permission, with a dashboard opt-out. Desktop setup upgrades earlier desktop installations in place and keeps the startup choice. Use Update app on Overview for the team procedure. Version 1.8.2 corrects protocol rejection 405 and retains the existing account data.
 
 This source pilot opens the downloader dashboard in a Windows window. Microsoft WebView2 renders the dashboard while it is open. The Baileys collector connects directly to WhatsApp and can keep running after the window closes.
 

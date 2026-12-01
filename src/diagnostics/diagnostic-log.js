@@ -14,7 +14,7 @@ const events = new Set([
   "connection_closed", "connect_requested", "connection_attempt", "queue_accepted",
   "message_repeated", "download_attempt", "download_failed", "download_saved",
   "duplicate_skipped", "duplicate_copy_missing", "duplicate_copy_changed",
-  "duplicate_copy_unreadable", "same_name_different_bytes", "share_result", "recovery_result", "history_result",
+  "duplicate_copy_unreadable", "same_name_different_bytes", "share_result", "recovery_result", "history_result", "protocol_selected",
 ]);
 const textFields = {
   state: new Set(["disconnected", "connecting", "syncing", "ready", "qr", "error", "linkRequired", "unlinking"]),
@@ -23,6 +23,7 @@ const textFields = {
     "waiting", "never", "scanning", "incomplete", "checked", "queued", "cancelled"]),
   trigger: new Set(["live", "history", "manual", "automatic", "startup", "shutdown"]),
   errorType: new Set(["Error", "TypeError", "RangeError", "AbortError", "TimeoutError", "SyntaxError"]),
+  protocolSource: new Set(["verified", "configured", "cached", "refreshed"]),
   code: new Set(["ENOENT", "EACCES", "EPERM", "ENOSPC", "EIO", "ETIMEDOUT", "ECONNRESET", "ECONNREFUSED",
     "ENETUNREACH", "ENOTFOUND", "EBUSY", "ATTACHMENT_IDENTITY_INVALID", "unknown"]),
 };
@@ -31,6 +32,7 @@ function approvedFields(fields) {
   const safe = {};
   for (const [key, value] of Object.entries(fields)) {
     if (Object.hasOwn(textFields, key) && textFields[key].has(value)) safe[key] = value;
+    else if (key === "protocolVersion" && typeof value === "string" && /^2\.3000\.[1-9]\d{0,9}$/.test(value)) safe[key] = value;
     else if (["group", "message", "content", "previous", "destination", "name"].includes(key) &&
         typeof value === "string" && /^[a-f\d]{24}$/.test(value)) safe[key] = value;
     else if (["attempt", "bytes", "disconnectCode", "saved", "pending", "failed", "duplicates", "groups", "uptimeSeconds", "sentAt"].includes(key) &&

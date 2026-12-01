@@ -141,3 +141,11 @@ Distribute dist/WhatsappDownloader-Desktop-Setup-1.8.1-x64.exe with its checksum
 The operator requested publishing the latest code to main in Rajat-Gupta-1/whatsapp-downloader. Source commit b06e72e97373aecccc42a1760f7222a7d26d6bfc includes Desktop 1.8.1, sender rules, shared diagnostics, installer refinements and their verification documents. The desktop history was fast-forwarded onto main and pushed successfully. Remote main was verified against that source commit.
 
 Publication checks passed for 192 native tests, 6 direct-adapter tests, documentation consistency and staged-file privacy. Operational settings, accounts, downloads, log files, build caches and installer binaries remain ignored. The local checkout is on main. Affected staff-PC incident diagnosis remains the next application task.
+
+## Desktop 1.8.2 protocol correction, 1 December
+
+Shared staff support logs were accessible and showed repeated 405 closures before QR on 1.8.1. A fresh disposable socket reproduced that rejection using the pinned integration's default protocol 2.3000.1043857760. The official version 2.3000.1056665813 reached QR with the same library and browser identity. The corrected adapter now uses that verified version, retains a successful private version cache and performs a bounded official lookup only after a subsequent 405 rejection. Protocol version and source are logged. Credentials and group data remain intact.
+
+TASK-037 completed locally. Native 192 and adapter 10 tests passed. Both the source adapter and the final packaged adapter under bundled Node reached a fresh QR without linking a phone. Final QA 1.8.1-to-1.8.2 and fresh-install/repeat-upgrade/uninstall passed, retaining operational data and startup preference. All 2,299 payload hashes, 50 source assets and runtime/tool publisher checks passed. Schema and dependency pins remain unchanged. [Verification record](testing/PROTOCOL_RECOVERY_2026-12-01.md).
+
+The unsigned installer is dist/WhatsappDownloader-Desktop-Setup-1.8.2-x64.exe with SHA-256 e3dca4f25cab345718f4d4fe013ef41d65e2049fd4f888c9de16026f592995f3. Update the affected staff computer in place, verify connected readiness or operator QR linking and a harmless attachment, then inspect its new support logs if another failure occurs. The operator's active local installation/account was not stopped or altered during these checks.

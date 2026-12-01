@@ -1,5 +1,11 @@
 # Changelog
 
+## Desktop 1.8.2
+
+- Correct the obsolete bundled WhatsApp protocol version that caused error 405 before QR.
+- Retain a successful version and perform a bounded official version refresh after a later 405 rejection.
+- Record protocol version and source in support logs.
+
 ## Desktop 1.8.1
 
 - Add structured support logs with local rotation and automatic copies to the authorized office share. Overview shows support ID, local path and transfer status with Send logs now.

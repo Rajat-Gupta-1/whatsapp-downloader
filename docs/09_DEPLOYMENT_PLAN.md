@@ -86,3 +86,7 @@ Use the 1.8.0 desktop installer over the stopped 1.7.3 installation with the sam
 ## Desktop 1.8.1 support logging
 
 Upgrade the stopped app in its existing scope and program folder. Version 1.8.1 continues schema 6. Under Support logs, confirm a support ID and successful transfer to the office share under the ordinary staff Windows account. Permission or network failure leaves a local fallback and a visible transfer result. After an incident, collect the installation's four JSONL files promptly and provide the approximate time and app version. Staff-PC connection and duplicate causes must be established from that computer's evidence.
+
+## Desktop 1.8.2 protocol correction
+
+Stop the app, close its window and run the newer setup over the same installation. Schema, account data, support ID and group destinations are retained. Open Connect WhatsApp and verify either saved-session readiness or a new QR. Phone linking is an operator step. On a subsequent failure, send Support logs again, which now include the selected protocol version and source.

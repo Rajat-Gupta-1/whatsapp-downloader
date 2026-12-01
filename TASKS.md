@@ -42,6 +42,7 @@ Scope approved 28 October 2026. All estimates below are engineering estimates, n
 | TASK-034 | Office Desktop branding and client destinations | Packaging/UI | P1 | COMPLETED | 018,033 | M |
 | TASK-035 | Group-specific blocked senders | Collection/UI | P1 | COMPLETED | 018,034 | M |
 | TASK-036 | Office diagnostics and explicit relink recovery | Reliability/Support | P0 | COMPLETED | 035 | M |
+| TASK-037 | Recover rejected WhatsApp protocol versions | Reliability/Packaging | P0 | COMPLETED | 036 | M |
 
 IDs below use full TASK prefixes in references even when the dependency table abbreviates them. Statuses are task acceptance results, not forecasts.
 
@@ -272,3 +273,9 @@ Evidence. Native 187, adapter 5, hidden UI, consistent schema-5 backup/restart, 
 PRD-FR-052/053, TRD §42 and WF-014. Add bounded structured local logs and automatic shared-folder copies for the authorized office share. Record connection states/codes, download acceptance/attempts/outcomes, duplicate-copy decisions and recovery/import status, using opaque client/document references. Show transfer status, support ID and explicit send. Keep collection independent of unavailable logging or SMB. Fix explicit Connect from linkRequired while background recovery still waits for operator action in that state. Tests cover privacy, retention, safe copy paths, timeout/single flight, relink behavior, duplicate evidence, native/UI and isolated installer lifecycle. The actual staff-PC disconnect/duplicate causes remain to be established from logs.
 
 Local completion evidence. Native 192, direct adapter 6 and hidden UI passed. The authorized share accepted a harmless probe. Final 1.8.0-to-1.8.1 and fresh-install QA lifecycles passed, retaining settings, group/download records, files and startup preference. Final payload checks passed for 2,298 files and 49 source assets. [Verification record](docs/testing/OFFICE_DIAGNOSTICS_2026-12-01.md). Affected-PC permissions, unexpected logout cause and reported extra copies remain operator diagnosis.
+
+### TASK-037 — Recover rejected WhatsApp protocol versions
+
+PRD-FR-054, TRD §43 and WF-001/014. Shared staff logs show repeated 405 closures before QR. Reproduce with fresh disposable credentials, compare the bundled protocol to the current official version, then release the verified correction. Cache only a version that reached QR or readiness. On 405, use a bounded official version lookup with a five-minute cooldown. Preserve credentials, group data and files. Add validated coordinator override and diagnostic version/source fields. Acceptance requires adapter and configuration fixtures, normal regressions, fresh source and packaged QR without linking, final payload verification and isolated upgrade/fresh lifecycle. Staff linking remains operator UAT.
+
+Local acceptance passed. Native 192, adapter 10, source QR and bundled-runtime packaged QR passed. Final QA upgrade from 1.8.1 and fresh install/repeat-upgrade/uninstall retained settings, group/download data, saved files and startup preference. All 2,299 payload hashes, 50 source assets and binary provenance checks passed. [Evidence](docs/testing/PROTOCOL_RECOVERY_2026-12-01.md). Actual linking on the affected staff computer remains the next operator step.

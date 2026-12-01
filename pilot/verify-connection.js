@@ -11,6 +11,7 @@ import { AttachmentIndex } from "./attachment-index.js";
 import { AttachmentDownloader } from "../src/services/attachment-downloader.js";
 import { DownloadStore } from "../src/storage/download-store.js";
 import { groupFolderName } from "../src/storage/safe-paths.js";
+import { ProtocolVersion, verifiedProtocolVersion } from "./protocol-version.js";
 
 const selectedGroup = "1000@g.us";
 const otherGroup = "2000@g.us";
@@ -45,6 +46,7 @@ async function openFixture(t, download = async () => Readable.from([bytes]), sel
   t.after(async () => {
     await source.stop();
     fs.unlinkSync(path.join(stateFolder, "pilot-attachment-index.sqlite"));
+    fs.rmSync(path.join(stateFolder, "whatsapp-protocol.json"), { force: true });
     fs.rmdirSync(path.join(stateFolder, "baileys-auth"));
     fs.rmdirSync(stateFolder);
   });
@@ -118,6 +120,85 @@ test("disconnect diagnostics record only the protocol code and a transient close
   await source.connect();
   assert.equal(source.status.state, "connecting");
   assert.doesNotMatch(JSON.stringify(events), /SECRET/);
+});
+
+test("a protocol rejection refreshes on reconnect, persists a successful version and preserves credentials", async t => {
+  const { source, socket, stateFolder } = await openFixture(t);
+  let lookups = 0;
+  let selected;
+  source.protocol = new ProtocolVersion(source.configuration, {
+    fetchVersion: async () => { lookups++; return { isLatest: true, version: [2, 3000, 1056665814] }; },
+  });
+  source.makeSocket = options => { selected = options.version; return socket; };
+  const credentialsFile = path.join(stateFolder, "baileys-auth/fixture.json");
+  fs.writeFileSync(credentialsFile, '{"fixture":true}');
+  t.after(() => fs.rmSync(credentialsFile, { force: true }));
+  await source.updateConnection(socket, { connection: "close",
+    lastDisconnect: { error: { output: { statusCode: 405 } } } });
+  await source.connect();
+  assert.equal(lookups, 1);
+  assert.deepEqual(selected, [2, 3000, 1056665814]);
+  await source.updateConnection(socket, { connection: "open" });
+  const reopened = new ProtocolVersion(source.configuration);
+  assert.deepEqual(await reopened.select(), [2, 3000, 1056665814]);
+  assert.equal(fs.readFileSync(credentialsFile, "utf8"), '{"fixture":true}');
+  fs.unlinkSync(credentialsFile);
+});
+
+test("protocol refresh fails closed on invalid data, uses a cooldown and respects an explicit override", async t => {
+  const stateFolder = fs.mkdtempSync(path.join(os.tmpdir(), "inbox-version-test-"));
+  t.after(() => fs.rmSync(stateFolder, { recursive: true, force: true }));
+  let lookups = 0;
+  let now = 0;
+  const protocol = new ProtocolVersion({ stateFolder }, { now: () => now,
+    fetchVersion: async () => { lookups++; return { isLatest: true, version: [2, 3000, -1] }; } });
+  assert.deepEqual(await protocol.select(), verifiedProtocolVersion);
+  assert.equal(lookups, 0);
+  protocol.reject();
+  await assert.rejects(() => protocol.select(), /No newer/);
+  await assert.rejects(() => protocol.select(), /shortly/);
+  assert.equal(lookups, 1);
+  now = 300001;
+  protocol.fetchVersion = async () => { throw new Error("Fixture unavailable"); };
+  await assert.rejects(() => protocol.select(), /Fixture unavailable/);
+  const configured = new ProtocolVersion({ stateFolder, whatsappWebVersion: [2, 3000, 1000000000] });
+  assert.deepEqual(await configured.select(), [2, 3000, 1000000000]);
+  configured.reject();
+  await assert.rejects(() => configured.select(), /configured/);
+});
+
+test("protocol cache ignores corrupt records and rejects linked cache files", async t => {
+  const stateFolder = fs.mkdtempSync(path.join(os.tmpdir(), "inbox-version-cache-test-"));
+  t.after(() => fs.rmSync(stateFolder, { recursive: true, force: true }));
+  const cache = path.join(stateFolder, "whatsapp-protocol.json");
+  fs.writeFileSync(cache, "invalid");
+  const protocol = new ProtocolVersion({ stateFolder });
+  assert.deepEqual(await protocol.select(), verifiedProtocolVersion);
+  protocol.confirm();
+  assert.deepEqual(JSON.parse(fs.readFileSync(cache, "utf8")).version, verifiedProtocolVersion);
+  fs.unlinkSync(cache);
+  const other = path.join(stateFolder, "other");
+  fs.mkdirSync(other);
+  fs.symlinkSync(other, cache, process.platform === "win32" ? "junction" : "dir");
+  const linked = new ProtocolVersion({ stateFolder });
+  assert.deepEqual(await linked.select(), verifiedProtocolVersion);
+  linked.confirm();
+  assert.equal(fs.lstatSync(cache).isSymbolicLink(), true);
+});
+
+test("protocol lookup aborts at its timeout instead of leaving connection initialization pending", async t => {
+  const stateFolder = fs.mkdtempSync(path.join(os.tmpdir(), "inbox-version-timeout-"));
+  t.after(() => fs.rmSync(stateFolder, { recursive: true, force: true }));
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let signal;
+  const protocol = new ProtocolVersion({ stateFolder }, {
+    fetchVersion: options => { signal = options.signal; return new Promise(() => {}); },
+  });
+  protocol.reject();
+  const selecting = protocol.select();
+  t.mock.timers.tick(8000);
+  await assert.rejects(selecting, /No newer/);
+  assert.equal(signal.aborted, true);
 });
 
 test("invalid paths, corrupted content and oversized media cannot publish", async t => {

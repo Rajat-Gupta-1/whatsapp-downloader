@@ -9,6 +9,7 @@ import { validateGroupId } from "../src/storage/safe-paths.js";
 import { inspectFolder } from "../src/storage/group-folders.js";
 import { AttachmentIndex } from "./attachment-index.js";
 import { phoneNumberFromJid } from "../src/whatsapp/sender-identity.js";
+import { ProtocolVersion } from "./protocol-version.js";
 
 const logger = pino({ level: "silent" });
 const mediaTypes = new Map([
@@ -38,6 +39,7 @@ export class BaileysConnection extends EventEmitter {
     this.connectionTask = null;
     this.credentialWrites = Promise.resolve();
     this.downloadController = new AbortController();
+    this.protocol = new ProtocolVersion(configuration);
   }
 
   isReady() { return this.status.state === "ready"; }
@@ -60,7 +62,9 @@ export class BaileysConnection extends EventEmitter {
     catch (error) {
       this.configuration.diagnostics?.record("app_fault", { phase: "process", code: error?.code || "unknown" });
       this.closeSocket();
-      if (!this.closed) this.setStatus("error", "WhatsApp could not start. Check the network and try Connect WhatsApp again.");
+      if (!this.closed) this.setStatus("error", this.protocol.rejected
+        ? "WhatsApp rejected this connection version. The app will check for an update when the network is available. Try again shortly or ask the coordinator for the latest installer."
+        : "WhatsApp could not start. Check the network and try Connect WhatsApp again.");
     } finally { this.connectionTask = null; }
   }
 
@@ -73,8 +77,10 @@ export class BaileysConnection extends EventEmitter {
     this.inspectAuthFolder();
     const { state, saveCreds } = await this.readAuth(this.authFolder);
     if (this.closed) return;
+    const version = await this.protocol.select();
+    if (this.closed || this.unlinking) return;
     const socket = this.makeSocket({
-      auth: state, logger, browser: Browsers.windows("Desktop"),
+      auth: state, logger, browser: Browsers.windows("Desktop"), version,
       markOnlineOnConnect: false, syncFullHistory: false,
       connectTimeoutMs: 30000, defaultQueryTimeoutMs: 30000,
     });
@@ -106,6 +112,7 @@ export class BaileysConnection extends EventEmitter {
     if (update.connection === "close") {
       const code = update.lastDisconnect?.error?.output?.statusCode;
       this.configuration.diagnostics?.record("connection_closed", { disconnectCode: code });
+      if (code === 405) this.protocol.reject();
       this.closeSocket();
       const needsLink = code === DisconnectReason.loggedOut || code === DisconnectReason.badSession ||
         code === DisconnectReason.connectionReplaced || code === DisconnectReason.forbidden;
@@ -115,12 +122,14 @@ export class BaileysConnection extends EventEmitter {
       return;
     }
     if (update.connection === "open") {
+      this.protocol.confirm();
       clearTimeout(this.linkTimer);
       this.setStatus("ready", "Connected. Enabled client groups are being monitored.");
       this.emit("ready");
       return;
     }
     if (update.qr) {
+      this.protocol.confirm();
       const generation = this.qrGeneration = (this.qrGeneration || 0) + 1;
       try {
         const image = await QRCode.toDataURL(update.qr, { margin: 2, width: 280 });

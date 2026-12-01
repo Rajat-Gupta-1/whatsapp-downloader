@@ -47,12 +47,18 @@ export function readConfiguration({
     suggestClientFolders: path.resolve(root) !== dataRoot,
     automaticRetryDelayMinutes: 5,
     maximumAutomaticRetryCycles: 8,
+    whatsappWebVersion: null,
     diagnosticsSharedFolder: !demo && standalonePilot ? officeLogFolder : "",
     ...configuredSettings,
     ...(standalonePilot ? { port: pilotPort, downloadFolder: "downloads", suggestClientFolders: true } : {}),
   };
   if (typeof settings.suggestClientFolders !== "boolean")
     throw new Error("config.json: suggestClientFolders must be true or false.");
+  if (settings.whatsappWebVersion !== null && (!Array.isArray(settings.whatsappWebVersion) ||
+      settings.whatsappWebVersion.length !== 3 || settings.whatsappWebVersion[0] !== 2 ||
+      settings.whatsappWebVersion[1] !== 3000 || !Number.isSafeInteger(settings.whatsappWebVersion[2]) ||
+      settings.whatsappWebVersion[2] <= 0 || settings.whatsappWebVersion[2] > 9999999999))
+    throw new Error("config.json: whatsappWebVersion must be null or a supported [2, 3000, revision] version.");
   if (typeof settings.diagnosticsSharedFolder !== "string" ||
       (settings.diagnosticsSharedFolder && !path.isAbsolute(settings.diagnosticsSharedFolder)))
     throw new Error("config.json: diagnosticsSharedFolder must be an absolute folder or empty to disable sharing.");

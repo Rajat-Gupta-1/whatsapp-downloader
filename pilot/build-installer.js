@@ -18,7 +18,7 @@ fs.mkdirSync(output, { recursive: true });
 execFileSync(process.execPath, [path.join(projectFolder, "pilot/build-desktop.js")], { stdio: "inherit" });
 for (const name of ["src", "public"]) fs.cpSync(path.join(projectFolder, name), path.join(payload, name), { recursive: true });
 fs.mkdirSync(path.join(payload, "pilot"));
-for (const name of ["attachment-index.js", "baileys-connection.js", "launch.js", "package.json"])
+for (const name of ["attachment-index.js", "baileys-connection.js", "protocol-version.js", "launch.js", "package.json"])
   fs.copyFileSync(path.join(projectFolder, "pilot", name), path.join(payload, "pilot", name));
 for (const [source, destination] of [
   ["pilot/package.json", "package.json"], ["pilot/pnpm-lock.yaml", "pnpm-lock.yaml"],

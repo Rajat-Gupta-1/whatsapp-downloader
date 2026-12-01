@@ -1,9 +1,15 @@
-Whatsapp downloader Desktop 1.8.1
+Whatsapp downloader Desktop 1.8.2
 
 This setup installs the Windows desktop dashboard and direct WhatsApp
 collector. Default program location is Program Files. Microsoft Edge WebView2
 Runtime is required for the dashboard. Open the Start menu shortcut and choose
 Connect WhatsApp to link this computer.
+
+This version corrects the WhatsApp protocol rejection that prevented QR display.
+It uses a verified connection version and keeps a successful version locally.
+On a later protocol rejection, it checks WhatsApp's official version endpoint,
+with a bounded timeout and refresh interval. Support logs record the selected
+protocol version and its source.
 
 Fresh setup asks whether to run silently after Windows sign-in. This option
 starts unchecked. The dashboard lets you change it later. Start the normal

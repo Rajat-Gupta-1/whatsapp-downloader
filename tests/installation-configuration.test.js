@@ -34,6 +34,14 @@ test("installed first run creates private defaults and preserves edited settings
   assert.equal(desktop.stateFolder, first.stateFolder);
   assert.equal(desktop.maximumDownloadAttempts, 7);
   assert.equal(desktop.diagnosticsSharedFolder, officeLogFolder);
+  assert.equal(desktop.whatsappWebVersion, null);
+  settings.whatsappWebVersion = [2, 3000, 1056665813];
+  fs.writeFileSync(configurationPath, JSON.stringify(settings));
+  assert.deepEqual(readConfiguration({ root: application, dataRoot, userDownloads, standalonePilot: true }).whatsappWebVersion, settings.whatsappWebVersion);
+  settings.whatsappWebVersion = [2, 3000, "unsafe"];
+  fs.writeFileSync(configurationPath, JSON.stringify(settings));
+  assert.throws(() => readConfiguration({ root: application, dataRoot, userDownloads, standalonePilot: true }), /whatsappWebVersion/);
+  delete settings.whatsappWebVersion;
   settings.diagnosticsSharedFolder = "";
   fs.writeFileSync(configurationPath, JSON.stringify(settings));
   assert.equal(readConfiguration({ root: application, dataRoot, userDownloads, standalonePilot: true }).diagnosticsSharedFolder, "");

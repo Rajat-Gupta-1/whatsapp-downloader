@@ -44,7 +44,7 @@ export function inspectPayload(root, { desktopPilot = false } = {}) {
         if ((parts[0] === "config" && relative !== "config/default-settings.json") ||
             (parts[0] === "src" && !relative.endsWith(".js")) ||
             (parts[0] === "public" && !["public/index.html", "public/app.js", "public/control-panel.js", "public/styles.css", "public/activity.html", "public/activity.js", "public/logo.svg", "public/logo.ico", "public/team-guide.html", "public/date-range-calendar.js", "public/searchable-group-picker.js"].includes(relative)) ||
-            (parts[0] === "pilot" && !["pilot/attachment-index.js", "pilot/baileys-connection.js", "pilot/launch.js", "pilot/package.json"].includes(relative)) ||
+            (parts[0] === "pilot" && !["pilot/attachment-index.js", "pilot/baileys-connection.js", "pilot/protocol-version.js", "pilot/launch.js", "pilot/package.json"].includes(relative)) ||
             (parts[0] === "runtime" && !["runtime/node.exe", "runtime/LICENSE.txt", "runtime/ClientFolderPicker.exe", "runtime/WindowsStartupEntry.exe", "runtime/AppBrowserRecovery.exe",
               ...(desktopPilot ? ["runtime/DesktopWindow.exe", "runtime/Microsoft.Web.WebView2.Core.dll", "runtime/Microsoft.Web.WebView2.WinForms.dll", "runtime/WebView2Loader.dll", "runtime/WebView2-LICENSE.txt", "runtime/WebView2-NOTICE.txt"] : [])].includes(relative)))
           throw new Error(`Unexpected program/configuration file: ${relative}`);
