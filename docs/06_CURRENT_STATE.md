@@ -135,3 +135,9 @@ Fixed the connection supervisor's explicit Connect path from linkRequired. Backg
 Native 192, direct adapter 6 and hidden UI checks passed. The final-payload QA 1.8.0-to-1.8.1 upgrade and fresh install/repeat-upgrade/uninstall passed, retaining settings, group/download records, client files and startup preference. All 2,298 payload hashes, 49 source assets and runtime/tool publishers passed. Schema remains 6. [Verification record](testing/OFFICE_DIAGNOSTICS_2026-12-01.md).
 
 Distribute dist/WhatsappDownloader-Desktop-Setup-1.8.1-x64.exe with its checksum. SHA-256 a662db61cd51eb91b60370e7bb289bd11f62e91afa3a2f9fe77f8b63398077e7. The installer is unsigned. Next, upgrade the affected staff computer, check Support logs transfer status and collect its support-ID folder after a recurrence, together with the approximate time and installed version.
+
+## Main branch publication, 1 December
+
+The operator requested publishing the latest code to main in Rajat-Gupta-1/whatsapp-downloader. Source commit b06e72e97373aecccc42a1760f7222a7d26d6bfc includes Desktop 1.8.1, sender rules, shared diagnostics, installer refinements and their verification documents. The desktop history was fast-forwarded onto main and pushed successfully. Remote main was verified against that source commit.
+
+Publication checks passed for 192 native tests, 6 direct-adapter tests, documentation consistency and staged-file privacy. Operational settings, accounts, downloads, log files, build caches and installer binaries remain ignored. The local checkout is on main. Affected staff-PC incident diagnosis remains the next application task.
