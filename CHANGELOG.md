@@ -1,5 +1,28 @@
 # Changelog
 
+## Desktop 1.8.1
+
+- Add structured support logs with local rotation and automatic copies to the authorized office share. Overview shows support ID, local path and transfer status with Send logs now.
+- Record connection codes and duplicate decisions with client/document references pseudonymized.
+- Fix explicit Connect after WhatsApp requires a new link.
+
+## Desktop 1.8.0
+
+- Add Blocked senders to each configured group. Enter international numbers independently for each group, applying the rules to unsaved live, catch-up, historical and retried attachments.
+- Hold blocked or unverified senders for review in Download activity. Saved files keep their destinations.
+- Upgrade to database schema 6 with a consistent snapshot before migration.
+
+## Desktop 1.7.3
+
+- Use the Whatsapp downloader Desktop name in setup, Windows shortcuts and the app.
+- Allow regular client folders outside the original test download tree. Suggest Windows Downloads/client-name for new groups.
+- Upgrade Desktop pilot 1.7.2 in place while retaining the installation identity, operator data and existing destinations.
+
+## Desktop pilot 1.7.2
+
+- Add an Update app entry for coordinator-managed in-place upgrades. Setup selects the existing program folder in the same scope and retains the operator's sign-in startup choice.
+- Show three recent historical requests on Overview, with active requests first and additional recent requests in a scrollable disclosure.
+
 ## Desktop pilot1.7.0, 5 November2026
 
 - Queue offline append deliveries and late history batches automatically, preserving monitoring-period checks.

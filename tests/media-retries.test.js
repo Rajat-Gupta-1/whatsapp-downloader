@@ -119,7 +119,7 @@ test("schema-4 migration snapshots and preserves rows/layout/periods while addin
   // Make a genuine version-4 fixture by removing only the version-5 table.
   f.store.database.exec("DROP TABLE media_retry_schedule; PRAGMA user_version = 4");
   await f.reopen();
-  assert.equal(f.store.database.prepare("PRAGMA user_version").get().user_version, 5);
+  assert.equal(f.store.database.prepare("PRAGMA user_version").get().user_version, 6);
   assert.deepEqual(f.store.getDownload("accepted"), before);
   assert.deepEqual(f.store.database.prepare("SELECT * FROM monitoring_periods").all(), periods);
   assert.equal(f.store.database.prepare("SELECT COUNT(*) AS n FROM media_retry_schedule").get().n, 0);

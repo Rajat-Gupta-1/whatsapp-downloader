@@ -56,3 +56,7 @@ Current1.6 ADR-014/TASK-026 supersedes first-run default startup and public bran
 
 
 The approved desktop pilot now has a separate unsigned1.7.0 installer and its own startup value. Automatic offline/history batch queuing is implemented and passed one fresh operator Stop/send/restart sample. Original browser installations remain separate. [Gap correction evidence](testing/STANDALONE_GAP_CORRECTIONS_2026-11-05.md) distinguishes fixture/installed checks from remaining actual sign-in and second-PC tests.
+
+Group-specific sender rules use PRD-FR-051 and TRD §41. Schema 6 adds normalized international numbers per exact group ID. The shared downloader enforces current rules before retrieval and publication for all collection entry points. Unresolvable sender identity is held only when the group has rules. The desktop index retains participant JIDs and alternate PN JIDs, with legacy participant extraction from existing IDs. Rules persist across restart and re-linking a group.
+
+Office diagnostics use PRD-FR-052/053 and TRD §42. Desktop logs rotate locally and copy once per minute to the authorized office share using a bounded process. Only structured allowlisted fields are exported, with opaque client and attachment references and no session or document content. Fixtures suppress shared copies. An explicit Connect can restart linkRequired, while background retries continue to wait for operator input in that state.

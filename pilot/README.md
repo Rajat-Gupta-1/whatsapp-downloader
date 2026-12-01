@@ -1,12 +1,12 @@
 # Standalone Windows pilot
 
-Version 1.7.1 has a separate Desktop pilot installer under dist. Stop the source collector and close its desktop window before installing. Setup offers unchecked background permission, with a dashboard opt-out. [Gap correction verification](../docs/testing/STANDALONE_GAP_CORRECTIONS_2026-11-05.md) records the automatic catch-up and installer results.
+The office installer is Whatsapp downloader Desktop 1.7.3 under dist. Stop the collector and close its window before installing. Fresh setup offers unchecked background permission, with a dashboard opt-out. Desktop setup upgrades the 1.7.2 pilot installation in place and keeps its startup choice. Use Update app on Overview for the team procedure. [Gap correction verification](../docs/testing/STANDALONE_GAP_CORRECTIONS_2026-11-05.md) records the automatic catch-up results.
 
 This source pilot opens the downloader dashboard in a Windows window. Microsoft WebView2 renders the dashboard while it is open. The Baileys collector connects directly to WhatsApp and can keep running after the window closes.
 
 ## Open the pilot
 
-On the development PC where the desktop window and dependencies are already built, double-click **Start Desktop Pilot.cmd** in this folder. Choose **Connect WhatsApp**, then scan the QR code from WhatsApp → Linked devices. Use a test account or harmless sample groups for this pilot. Refresh groups and use a suggested destination inside the pilot's own Downloads folder. Closing the window leaves the collector running. To stop it, reopen the window and choose **Stop inbox**.
+On the development PC where the desktop window and dependencies are already built, double-click **Start Desktop Pilot.cmd** in this folder. Choose **Connect WhatsApp**, then scan the QR code from WhatsApp → Linked devices. Use a test account or harmless sample groups for source testing. Refresh groups and choose a safe client folder or use the suggested Windows Downloads/client folder. Closing the window leaves the collector running. To stop it, reopen the window and choose **Stop inbox**.
 
 For a fresh source checkout on Windows x64, install the root dependencies using the root lockfile, then install the pilot's separate pinned dependencies and build the window:
 

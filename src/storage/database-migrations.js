@@ -3,7 +3,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 
-const currentSchemaVersion = 5;
+const currentSchemaVersion = 6;
 
 export function migrateDatabase(database, databasePath, existed) {
   const version = database.prepare("PRAGMA user_version").get().user_version;
@@ -111,7 +111,13 @@ export function migrateDatabase(database, databasePath, existed) {
       nextAttemptAt INTEGER
     );
     CREATE INDEX IF NOT EXISTS media_retries_by_due ON media_retry_schedule(nextAttemptAt);
-    PRAGMA user_version = 5; COMMIT;`);
+    `);
+    database.exec(`CREATE TABLE IF NOT EXISTS blocked_senders (
+      groupId TEXT NOT NULL REFERENCES groups(groupId),
+      phoneNumber TEXT NOT NULL,
+      PRIMARY KEY(groupId, phoneNumber)
+    );
+    PRAGMA user_version = 6; COMMIT;`);
   } catch (error) {
     database.exec("ROLLBACK");
     throw error;

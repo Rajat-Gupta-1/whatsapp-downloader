@@ -43,7 +43,7 @@ async function launch() {
   }
   const installedWindow = path.join(projectFolder, "runtime", "DesktopWindow.exe");
   const window = fs.existsSync(installedWindow) ? installedWindow : path.join(projectFolder, ".build", "desktop-pilot", "DesktopWindow.exe");
-  if (!fs.existsSync(window)) throw new Error("Build the desktop pilot before opening it.");
+  if (!fs.existsSync(window)) throw new Error("Run setup to install the desktop window.");
   const profile = path.join(root, "dashboard");
   if (!background) {
     fs.mkdirSync(profile, { recursive: true });
@@ -57,7 +57,7 @@ async function launch() {
     collector.unref();
     for (let attempt = 0; attempt < 40; attempt++) {
       if (await pilotIsRunning()) break;
-      if (attempt === 39) throw new Error("The pilot collector did not start. Check port 3220 and the pilot dependencies.");
+      if (attempt === 39) throw new Error("The desktop collector did not start. Check that port 3220 is available and setup completed.");
       await delay(250);
     }
   }

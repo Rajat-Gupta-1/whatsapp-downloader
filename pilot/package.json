@@ -1,6 +1,6 @@
 {
-  "name": "whatsapp-downloader-desktop-pilot",
-  "version": "1.7.1",
+  "name": "whatsapp-downloader-desktop",
+  "version": "1.8.1",
   "private": true,
   "type": "module",
   "dependencies": {

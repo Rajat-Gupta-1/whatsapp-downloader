@@ -7,6 +7,8 @@ import { fetchAvailableHistory } from "./available-history.js";
 import { discoverGroups } from "./group-discovery.js";
 import { prepareAttachmentMessage } from "./message-media.js";
 import { recoverPrivateBrowser } from "./private-browser-recovery.js";
+import { phoneNumberFromJid } from "./sender-identity.js";
+import { serializedIdentifier } from "./message-identity.js";
 
 import { findBrowser } from "./browser-discovery.js";
 export { findBrowser } from "./browser-discovery.js";
@@ -78,6 +80,16 @@ export class WhatsAppConnection extends EventEmitter {
   isReady() {
     return this.status.state === "ready";
   }
+  async resolveSenderPhone(message) {
+    const author = serializedIdentifier(message.author) || (message.fromMe ? this.client?.info?.wid?._serialized : null);
+    const direct = phoneNumberFromJid(author);
+    if (direct) return direct;
+    if (typeof author !== "string" || !/^[1-9]\d+@lid$/.test(author)) return null;
+    const result = await this.client?.getContactLidAndPhone([author]);
+    const match = result?.find(contact => contact.lid === author);
+    return phoneNumberFromJid(match?.pn);
+  }
+
   setStatus(state, detail, qrCode = null) {
     if (this.status.state !== state && (state === "ready" || this.status.state === "ready"))
       this.sessionVersion++;

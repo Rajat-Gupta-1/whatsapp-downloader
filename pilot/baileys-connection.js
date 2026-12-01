@@ -8,6 +8,7 @@ import pino from "pino";
 import { validateGroupId } from "../src/storage/safe-paths.js";
 import { inspectFolder } from "../src/storage/group-folders.js";
 import { AttachmentIndex } from "./attachment-index.js";
+import { phoneNumberFromJid } from "../src/whatsapp/sender-identity.js";
 
 const logger = pino({ level: "silent" });
 const mediaTypes = new Map([
@@ -56,13 +57,15 @@ export class BaileysConnection extends EventEmitter {
     this.setStatus("connecting", "Starting the WhatsApp connection…");
     this.connectionTask = this.openSocket();
     try { await this.connectionTask; }
-    catch {
+    catch (error) {
+      this.configuration.diagnostics?.record("app_fault", { phase: "process", code: error?.code || "unknown" });
       this.closeSocket();
       if (!this.closed) this.setStatus("error", "WhatsApp could not start. Check the network and try Connect WhatsApp again.");
     } finally { this.connectionTask = null; }
   }
 
   async openSocket() {
+    this.configuration.diagnostics?.record("connection_attempt", { trigger: "automatic", state: this.status.state });
     await this.credentialWrites;
     if (this.closed) return;
     inspectFolder(this.configuration.stateFolder);
@@ -102,12 +105,13 @@ export class BaileysConnection extends EventEmitter {
     if (this.socket !== socket || this.closed || this.unlinking) return;
     if (update.connection === "close") {
       const code = update.lastDisconnect?.error?.output?.statusCode;
+      this.configuration.diagnostics?.record("connection_closed", { disconnectCode: code });
       this.closeSocket();
       const needsLink = code === DisconnectReason.loggedOut || code === DisconnectReason.badSession ||
         code === DisconnectReason.connectionReplaced || code === DisconnectReason.forbidden;
       this.setStatus(needsLink ? "linkRequired" : "disconnected", needsLink
-        ? "WhatsApp ended this session. Stop the pilot and review Linked devices before linking again."
-        : "WhatsApp disconnected. The pilot will try to reconnect.");
+        ? "WhatsApp requires attention (code " + (code || "unknown") + "). Review Linked devices, then click Connect WhatsApp to link again."
+        : "WhatsApp disconnected (code " + (code || "unknown") + "). The app will retry automatically.");
       return;
     }
     if (update.connection === "open") {
@@ -167,6 +171,9 @@ export class BaileysConnection extends EventEmitter {
     const { directPath, mediaKey, mimetype, fileLength, fileName, fileSha256 } = media;
     return {
       id, groupId, fromMe, timestamp, type, directPath, mimetype,
+      participant: key.participant,
+      participantAlt: typeof key.participantAlt === "string" && /^[a-z\d:@.-]{1,120}$/i.test(key.participantAlt)
+        ? key.participantAlt : undefined,
       fileLength: Number(fileLength) || null, fileName: typeof fileName === "string" ? fileName.slice(0, 512) : undefined,
       mediaKey: Buffer.from(mediaKey).toString("base64"),
       fileSha256: Buffer.from(fileSha256).toString("base64"),
@@ -178,8 +185,24 @@ export class BaileysConnection extends EventEmitter {
     return {
       id: { _serialized: id }, fromMe, from: fromMe ? undefined : groupId, to: fromMe ? groupId : undefined,
       timestamp, type, hasMedia: true,
+      author: descriptor.participant || descriptor.id.match(/^baileys:[^:]+:(?:in|out):(.*):[^:]+$/)?.[1],
+      participantAlt: descriptor.participantAlt,
       downloadMedia: () => this.downloadAttachment(type, descriptor),
     };
+  }
+
+  async resolveSenderPhone(message) {
+    const author = message.author || (message.fromMe ? this.socket?.user?.id : null);
+    const direct = phoneNumberFromJid(author);
+    const alternate = phoneNumberFromJid(message.participantAlt);
+    if (direct && alternate && direct !== alternate) return null;
+    if (direct) return direct;
+    if (typeof author === "string" && /^[1-9]\d*(?::\d+)?@lid$/.test(author)) {
+      if (alternate) return alternate;
+      const mapped = await this.socket?.signalRepository?.lidMapping?.getPNForLID(author);
+      return phoneNumberFromJid(mapped);
+    }
+    return null;
   }
 
   async downloadAttachment(type, { directPath, mediaKey, mimetype, fileLength, fileName, fileSha256 }) {

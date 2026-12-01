@@ -10,6 +10,7 @@ import {
 } from "../storage/safe-paths.js";
 import { groupDestination, inspectFolder } from "../storage/group-folders.js";
 import { messageGroupId } from "../whatsapp/message-identity.js";
+import { messageSenderPhone } from "../whatsapp/sender-identity.js";
 
 const hashBytes = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
@@ -55,6 +56,7 @@ export class AttachmentDownloader {
     this.onError = onError;
     this.wait = wait;
     this.now = now;
+    this.diagnostics = configuration.diagnostics;
     this.messageCache = new Map();
     this.running = null;
     this.stopping = false;
@@ -87,7 +89,9 @@ export class AttachmentDownloader {
       ensureSafeDirectory(this.configuration.downloadFolder, group.folderName);
     // Null belongs to legacy accepted jobs; never change their publication path on upgrade.
     const relativeFolder = job ? job.relativeFolder ?? monthForTimestamp(message.timestamp, this.configuration.timeZone) : "";
-    this.store.addMessage({ messageId, groupId, sentAt: message.timestamp, destinationPath, relativeFolder });
+    const added = this.store.addMessage({ messageId, groupId, sentAt: message.timestamp, destinationPath, relativeFolder });
+    this.trace(added ? "queue_accepted" : "message_repeated", { messageId, groupId },
+      { trigger: importId ? "history" : "live" });
     if (importId) this.store.linkImportedMessage(importId, messageId);
     if (this.store.getDownload(messageId)?.status === "pending") {
       this.messageCache.set(messageId, message);
@@ -143,6 +147,7 @@ export class AttachmentDownloader {
         attempts: attempt,
         error: null,
       });
+      this.trace("download_attempt", entry, { attempt });
       let phase = "lookup";
       try {
         const cachedMessage = this.messageCache.get(entry.messageId);
@@ -163,6 +168,18 @@ export class AttachmentDownloader {
           throw new Error(
             "Message identity does not match its configured client group. Download blocked.",
           );
+        }
+        phase = "sender";
+        await this.checkSenderAllowed(message, group.groupId);
+        if (this.stopping || !this.source.isReady() || this.source.sessionVersion !== sessionVersion) {
+          this.store.updateDownload(entry.messageId, { attempts: attempt - 1 });
+          this.messageCache.delete(entry.messageId);
+          return;
+        }
+        if (!this.store.getGroup(group.groupId)?.enabled) {
+          this.store.updateDownload(entry.messageId, { attempts: attempt - 1 });
+          this.messageCache.delete(entry.messageId);
+          return;
         }
         const advertisedBytes = message.rawData?.size ?? message._data?.size;
         if (Number.isFinite(advertisedBytes) && advertisedBytes > this.configuration.maximumFileSizeMegabytes * 1024 * 1024)
@@ -190,11 +207,24 @@ export class AttachmentDownloader {
           this.messageCache.delete(entry.messageId);
           return;
         }
+        phase = "sender";
+        await this.checkSenderAllowed(message, group.groupId);
+        if (this.stopping || !this.source.isReady() || this.source.sessionVersion !== sessionVersion) {
+          this.store.updateDownload(entry.messageId, { attempts: attempt - 1 });
+          this.messageCache.delete(entry.messageId);
+          return;
+        }
+        if (!this.store.getGroup(group.groupId)?.enabled) {
+          this.store.updateDownload(entry.messageId, { attempts: attempt - 1 });
+          this.messageCache.delete(entry.messageId);
+          return;
+        }
         phase = "publication";
         this.saveMedia(entry, group, media);
         this.messageCache.delete(entry.messageId);
         return;
       } catch (error) {
+        this.trace("download_failed", entry, { phase, code: error?.code || "unknown", errorType: error?.name, attempt });
         this.store.updateDownload(entry.messageId, {
           error: String(error.message ?? error),
         });
@@ -203,7 +233,7 @@ export class AttachmentDownloader {
           this.messageCache.delete(entry.messageId);
           return;
         }
-        const permanentFailure = phase === "identity" || phase === "publication" || error.code === "ATTACHMENT_IDENTITY_INVALID";
+        const permanentFailure = phase === "identity" || phase === "sender" || phase === "publication" || error.code === "ATTACHMENT_IDENTITY_INVALID";
         if (attempt === maximumDownloadAttempts || permanentFailure) {
           const retryOptions = !permanentFailure && (phase === "lookup" || phase === "media") ? {
               now: this.now(),
@@ -225,6 +255,35 @@ export class AttachmentDownloader {
         "Download attempt limit reached. Retry from the control panel.",
     });
     this.messageCache.delete(entry.messageId);
+  }
+
+  async checkSenderAllowed(message, groupId) {
+    if (!this.store.blockedSenderNumbers(groupId).length) return;
+    let timer;
+    let number = null;
+    try {
+      number = await Promise.race([
+        this.source.resolveSenderPhone
+          ? this.source.resolveSenderPhone(message) : messageSenderPhone(message),
+        new Promise(resolve => { timer = setTimeout(() => resolve(null), 5000); }),
+      ]);
+    } catch { /* Unresolved identity stays reviewable before media retrieval. */ }
+    finally { clearTimeout(timer); }
+    // The operator can change this group's list while identity lookup is pending.
+    const blocked = this.store.blockedSenderNumbers(groupId);
+    if (!blocked.length) return;
+    if (!number)
+      throw new Error("Sender number could not be verified for this group's block list. Download held. Retry after WhatsApp resolves the sender or edit Blocked senders.");
+    if (blocked.includes(number))
+      throw new Error("Download blocked by this group's sender list. Remove the number from Blocked senders before retrying.");
+  }
+
+  trace(event, entry, fields = {}) {
+    if (!this.diagnostics) return;
+    this.diagnostics.record(event, {
+      group: this.diagnostics.reference(entry.groupId),
+      message: this.diagnostics.reference(entry.messageId), sentAt: entry.sentAt, ...fields,
+    });
   }
 
   saveMedia(entry, group, media) {
@@ -256,6 +315,14 @@ export class AttachmentDownloader {
       media.filename ||
       `attachment.${mime.extension(media.mimetype?.split(";")[0]) || "bin"}`;
 
+    const diagnosticFields = this.diagnostics ? {
+      content: this.diagnostics.reference(contentHash), name: this.diagnostics.reference(originalName),
+      destination: this.diagnostics.reference(entry.destinationPath || groupDestination(group, this.configuration)),
+      bytes: bytes.length,
+    } : {};
+    if (this.store.hasDifferentContentWithName(group.groupId, originalName, contentHash))
+      this.trace("same_name_different_bytes", entry, diagnosticFields);
+
     // Content is checked only within this group, never across clients.
     for (const previous of this.store.contentMatches(
       group.groupId,
@@ -263,11 +330,17 @@ export class AttachmentDownloader {
     )) {
       try {
         const expectedRoot = previous.destinationPath || groupDestination(group, this.configuration);
-        if (!fs.existsSync(expectedRoot)) continue;
+        if (!fs.existsSync(expectedRoot)) {
+          this.trace("duplicate_copy_missing", entry, diagnosticFields);
+          continue;
+        }
         inspectFolder(expectedRoot);
         const savedPath = containedPath(expectedRoot, previous.filePath);
         // Looking for an old duplicate must never recreate its deleted folders.
-        if (!fs.existsSync(savedPath)) continue;
+        if (!fs.existsSync(savedPath)) {
+          this.trace("duplicate_copy_missing", entry, diagnosticFields);
+          continue;
+        }
         inspectFolder(path.dirname(savedPath));
         if (
           !fs.lstatSync(savedPath).isSymbolicLink() &&
@@ -283,9 +356,13 @@ export class AttachmentDownloader {
             bytes: bytes.length,
             error: null,
           });
+          this.trace("duplicate_skipped", entry, { ...diagnosticFields,
+            previous: this.diagnostics?.reference(previous.messageId) });
           return;
         }
+        this.trace("duplicate_copy_changed", entry, diagnosticFields);
       } catch (error) {
+        this.trace("duplicate_copy_unreadable", entry, { ...diagnosticFields, code: error.code || "unknown" });
         if (error.code !== "ENOENT") throw error;
       }
     }
@@ -344,6 +421,7 @@ export class AttachmentDownloader {
       destinationPath,
       error: null,
     });
+    this.trace("download_saved", entry, diagnosticFields);
   }
 
   async stop() {

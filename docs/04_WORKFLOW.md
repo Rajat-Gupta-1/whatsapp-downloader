@@ -189,6 +189,22 @@ WF-002 installed setup suggests a sanitized Downloads/client leaf without creati
 
 ## WF-010: quiet operation and coordinated update
 
+Desktop 1.7.2 exposes these steps through Update app. The newer setup defaults to the existing program location in the selected scope and keeps the operator's startup preference. Run it over the stopped installation.
+
+## WF-013: manage a group's blocked senders
+
+The operator selects Blocked senders on a configured group, enters international numbers and saves. The server validates all entries before replacing the group's list in one transaction. Cancel leaves the stored list intact. Empty Save removes restrictions for that group.
+
+Each eligible unsaved attachment resolves its actual sender before media retrieval when the group has rules. An exact blocked number or unresolvable identity produces a reviewable outcome in Download activity. Recheck the current list before publishing so a block added while bytes are downloading takes effect. Following an unblock, the operator can Retry held downloads. Other groups use their own lists. Existing files and accepted queue records are retained. PRD-FR-051, TASK-035.
+
+## WF-014: report an office collection problem
+
+The running collector records structured local events and health counts. Every minute a separate bounded worker copies the log files to the authorized share under the installation's support ID. Network or permission failure leaves local logs and collection available, with a failed transfer status.
+
+After a connection or duplicate problem, the operator opens Support logs, notes its ID and clicks Send logs now. Share that folder with support together with the version and approximate incident time. Support correlates opaque message/group/content references and connection codes. If sharing fails, send the four JSONL files from the displayed local folder. Logs rotate by size, so collect them promptly after a problem. Client documents and credential folders are unnecessary.
+
+If WhatsApp requires a new link, an explicit Connect click starts the linking attempt. Scheduled retry waits for that explicit action. A fresh QR still requires the operator. PRD-FR-052/053, TASK-036.
+
 Actor trusted operator/coordinator. Normal Start-menu shortcut starts hidden ordinary-user collector and browser. Close page keeps collection running; confirmed Stop inbox responds then closes source, workers and store, retaining login/files. Before update stop all users of this installation, back up stopped data plus destinations, verify approved installer checksum, install same scope/account, reopen and verify version/link/mappings/test attachment. New Program Files installs ask administrator approval; explicit per-user fallback supported. Scope changes require old program uninstall first, data retained. Error: startup failure shows local log location; blocked active-process/WMI check refuses upgrade; no force termination or security bypass. Audit: coordinator register/version/checksum/test; no upload or unattended update. Acceptance PRD-FR-034–037; TASK-024; native stop/cache checks, UI and DIST-004; all-user and independent-PC UAT pending.
 
 WF-008 range extension: reject more than91 inclusive calendar days before creating jobs, retrying or scanning retained oversized jobs. Preserve completed and accepted data. Split longer history into explicit separate requests; never silently truncate dates.

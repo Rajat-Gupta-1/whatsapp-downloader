@@ -36,3 +36,20 @@ test("automatic connection waits for one attempt and stops without starting anot
   const stopping = supervisor.stop(); release(); await stopping;
   await supervisor.resume(); assert.equal(attempts, 1);
 });
+
+test("explicit Connect can relink an ended session while background retries wait for the operator", async () => {
+  let attempts = 0;
+  const source = { status: { state: "linkRequired" }, async connect() {
+    attempts++;
+    this.status.state = "qr";
+  } };
+  const supervisor = new AutomaticConnection({ source });
+  try {
+    await supervisor.start(true);
+    await supervisor.check();
+    assert.equal(attempts, 0);
+    await supervisor.resume();
+    assert.equal(attempts, 1);
+    assert.equal(source.status.state, "qr");
+  } finally { await supervisor.stop(); }
+});

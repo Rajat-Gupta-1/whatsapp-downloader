@@ -213,3 +213,29 @@ ADR-016 defines the separate source pilot. A WebView2 WinForms window renders th
 ## 38. Automatic desktop delivery and installation
 
 The operator-approved gap extension emits every validated selected attachment after its private index write, including syncing, append and history delivery. The shared downloader performs monitoring eligibility and durable acceptance. The direct source keeps incomplete history coverage. The native StandaloneLauncher owns the pilot sign-in command and opens a separate embedded window for interactive launch. WindowsStartup preserves setup revisions and opt-out using a pilot-specific registry value. Disposable fixture arguments are restricted outside Windows Run. The desktop build stages only allowlisted source, locked production packages, verified Node, WebView2 SDK files and native helpers. Separate installer identities protect pilot and browser data. Setup checks WebView2 availability and blocks active-runtime update/uninstall.
+
+## 39. Desktop upgrade and compact range requests
+
+Desktop setup looks up the edition's uninstall record in the selected registry scope and defaults to its installed location. Existing folder, scope, WebView2 and active-process checks still apply. For an in-place upgrade with existing startup consent, setup keeps the choice file and its revision, allowing each user's later dashboard choice to remain authoritative. Fresh setup still asks for consent. The local Update app entry opens the coordinator-managed upgrade procedure.
+
+Overview prioritizes active jobs within the existing recent-request response and shows the first three. An accessible disclosure exposes the remaining rows in a scrollable region. Job data, query limit and retry and cancel calls use the existing implementation.
+
+## 40. Office desktop branding and destinations
+
+Desktop setup 1.7.3 retains the standalone installer identity and resolves a previous folder before upgrade. It replaces the previous branded shortcuts after creating the new ones. The existing app-data root, fixed port, startup value and fallback download root are compatibility identifiers. The fallback root still resolves records accepted before the change.
+
+Desktop uses the same Windows Downloads suggestion and validated Browse or typed-path workflow as the browser edition. The protected paths include its own private dashboard and the other edition's private data root. Destination changes remain explicit, and the database keeps historical ownership and per-download paths.
+
+## 41. Group-specific sender blocking
+
+Schema 6 adds blocked_senders keyed by the exact group ID and normalized international number. Reuse VACUUM INTO pre-migration backup and transaction handling. The authenticated groups/blocked-senders POST atomically replaces one linked group's list. Empty lists preserve existing collection behavior.
+
+The receive adapter retains sender JID and supplied alternate JID in its private attachment index. Earlier indexed records recover the participant JID from their existing message ID. Resolve opaque LIDs using the current socket's authenticated local mapping. The browser adapter uses its LID-to-phone mapping. The shared downloader checks before media retrieval and again before publication against the current list. An unresolved number in a restricted group or a blocked number becomes a reviewable failed record with no automatic media retry. Manual retry and explicit historical processing apply the current rule. Existing saved records and destinations remain intact.
+
+## 42. Support diagnostics and relink recovery
+
+DiagnosticLog writes structured events beneath the existing private state folder with four 1 MB rotating files. It accepts allowlisted event names and fields, maps arbitrary errors to bounded codes and pseudonymizes group/message/content/name/destination references with an installation-specific HMAC. Computer name, app version, PID and UTC time identify a run. A stable random support ID persists locally. Attachments, sessions, raw exception strings and identifiable client labels are excluded.
+
+The desktop default diagnosticsSharedFolder is the authorized office UNC folder. An optional absolute override or empty string is validated at configuration load. Demo ignores shared logging. A child process copies only the four fixed log filenames into a support-ID child folder through temporary-file publication, rejecting links and unexpected source types. A 10-second timeout and one active transfer bound the effect of an unavailable SMB server. Rotation bounds local and per-installation remote files. Old events age out by volume. The existing token/Host/Origin-protected API exposes diagnostics status and accepts Send logs now. No generic filesystem or remote execution endpoint is added.
+
+The direct adapter logs numeric disconnect codes and collection records retain the existing deduplication policy. Local evidence distinguishes exact-byte duplicates, unavailable/changed prior copies and same-name different-byte files. Actual affected-PC diagnosis remains open. AutomaticConnection.resume explicitly permits linkRequired, while scheduled checks continue to wait for operator action in that state.

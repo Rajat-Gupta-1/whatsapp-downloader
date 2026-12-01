@@ -36,7 +36,7 @@
             An organised inbox for the files your clients share on WhatsApp.
           </p>
         </div>
-        <div class="group-controls"><a href="/activity" class="secondary page-link">Download activity →</a><a href="/team-guide" class="secondary page-link">Help &amp; updates</a><button id="stop-inbox" class="secondary" type="button" hidden>Stop inbox</button></div>
+        <div class="group-controls"><a href="/activity" class="secondary page-link">Download activity →</a><a href="/team-guide#update-app" class="secondary page-link">Update app</a><button id="stop-inbox" class="secondary" type="button" hidden>Stop inbox</button></div>
       </header>
       <div id="demo-banner" class="notice" hidden>
         Demo workspace · Fictional groups and sample files. Your WhatsApp
@@ -162,6 +162,10 @@
         </form>
         <p id="history-limit" class="section-description"></p>
         <div id="history-jobs" aria-live="polite"></div>
+        <details id="more-history-jobs" hidden>
+          <summary id="more-history-summary">More recent requests</summary>
+          <div id="older-history-jobs" role="region" aria-labelledby="more-history-summary" tabindex="0"></div>
+        </details>
       </section>
       <section class="panel continuity-panel" aria-labelledby="continuity-title"><div><div class="section-kicker">READY FOR THE NEXT WORKDAY</div><h2 id="continuity-title">Automatic startup &amp; catch-up</h2><p id="startup-detail" class="section-description">Checking startup settings…</p><label class="startup-toggle"><input id="start-with-windows" type="checkbox" disabled /> Start silently when I sign into Windows</label></div><div><h3>Missed files &amp; temporary failures</h3><p id="recovery-summary" class="section-description"></p><p class="section-description">After reconnecting, the inbox checks enabled groups for files shared while this PC was off. Temporary media failures get scheduled retries. Unavailable history or files remain visible for review.</p><a href="/activity?status=failed">Review unresolved downloads →</a></div></section>
       <section class="panel" aria-labelledby="duplicates-title">
@@ -175,6 +179,14 @@
           <li>A rescan, compressed photo or edited document can look identical but have different bytes, so it may be saved again. No OCR or visual matching is used.</li>
         </ul>
       </section>
+      <details id="diagnostic-panel" class="panel" hidden>
+        <summary>Support logs</summary>
+        <p id="diagnostic-status" role="status" aria-live="polite"></p>
+        <p class="section-description">Logs include connection codes and download decisions. Client names, phone numbers, document contents and login credentials are excluded.</p>
+        <p>Local folder <code id="diagnostic-local-folder"></code></p>
+        <p>Shared folder <code id="diagnostic-shared-folder"></code></p>
+        <button id="send-diagnostics" type="button" class="secondary">Send logs now</button>
+      </details>
       <footer>
         <span id="app-version"></span>
         <span
@@ -183,6 +195,21 @@
         ><span>Keep this computer awake and the inbox running.</span>
       </footer>
     </main>
+    <dialog id="blocked-senders-dialog" aria-labelledby="blocked-senders-title" class="sender-dialog">
+      <form id="blocked-senders-form">
+        <h2 id="blocked-senders-title">Blocked senders</h2>
+        <p id="blocked-senders-group"></p>
+        <label for="blocked-senders-numbers">Phone numbers with country codes</label>
+        <textarea id="blocked-senders-numbers" rows="5" maxlength="4200" placeholder="+91 98765 43210" aria-describedby="blocked-senders-help"></textarea>
+        <p id="blocked-senders-help" class="section-description">One number per line or separated by commas. Applies to this group only, including catch-up, older files and retries. Empty the list to allow all senders.</p>
+        <p class="section-description">Blocked downloads appear in Download activity with the reason. If WhatsApp cannot identify a sender's number, the file is held for review while this group has a block list. After removing a block, use Retry for held files.</p>
+        <p id="blocked-senders-feedback" role="status" aria-live="polite" hidden></p>
+        <div class="sender-dialog-actions">
+          <button id="blocked-senders-cancel" type="button" class="secondary">Cancel</button>
+          <button id="blocked-senders-save" type="submit" class="primary">Save blocked senders</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="date-range-dialog" aria-labelledby="range-title" class="date-range-dialog">
       <div class="range-heading"><div><div class="section-kicker">WHATSAPP MESSAGE DATES</div><h2 id="range-title">Choose dates</h2></div><button id="range-cancel" type="button" class="secondary" aria-label="Cancel date selection">✕</button></div>
       <p class="section-description">Up to 91 days, including both dates.</p>

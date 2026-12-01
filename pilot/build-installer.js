@@ -57,7 +57,7 @@ for (const verificationOnly of both ? [true, false] : [verifyOnly]) {
     "/DPayloadDirectory=" + payload, "/DOutputDirectory=" + destination, "/DAppVersion=" + version,
     path.join(projectFolder, "installer/client-invoice-inbox.iss"),
   ], { stdio: "inherit" });
-  const installer = path.join(destination, "WhatsappDownloader-DesktopPilot-Setup-" + version + "-x64" + (verificationOnly ? "-verification" : "") + ".exe");
+  const installer = path.join(destination, "WhatsappDownloader-Desktop-Setup-" + version + "-x64" + (verificationOnly ? "-verification" : "") + ".exe");
   const hash = createHash("sha256").update(fs.readFileSync(installer)).digest("hex");
   fs.writeFileSync(installer + ".sha256", hash + "  " + path.basename(installer) + "\n");
   const report = { installer, sha256: hash, payload, payloadFiles: manifest.files.length, version, signed: false, verificationOnly };

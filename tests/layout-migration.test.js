@@ -25,7 +25,7 @@ test("schema-3 layout upgrade snapshots accepted rows and preserves legacy layou
   const file = versionThreeFixture(context);
   const store = new DownloadStore(file);
   try {
-    assert.equal(store.database.prepare("PRAGMA user_version").get().user_version, 5);
+    assert.equal(store.database.prepare("PRAGMA user_version").get().user_version, 6);
     assert.equal(store.getDownload("already-accepted").relativeFolder, null);
     assert.equal(store.getDownload("already-accepted").status, "pending");
     const backup = new DatabaseSync(store.migrationBackupPath, { readOnly: true });

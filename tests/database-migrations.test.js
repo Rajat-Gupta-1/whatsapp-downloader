@@ -40,7 +40,7 @@ test("legacy migration preserves records and produces a valid restorable pre-mig
     assert.equal(store.earliestMonitoringTime("222@g.us"), null);
     assert.equal(
       store.database.prepare("PRAGMA user_version").get().user_version,
-      5,
+      6,
     );
     const backup = new DatabaseSync(backupPath, { readOnly: true });
     try {

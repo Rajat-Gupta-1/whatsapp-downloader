@@ -46,6 +46,7 @@ export function createControlServer({
   automaticConnection,
   windowsStartup,
   connectionBrowser,
+  diagnostics,
 }) {
   const applicationVersion = JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version;
   const selectFolder = folderChooser || (() => chooseClientFolder(configuration));
@@ -119,12 +120,14 @@ export function createControlServer({
       }
       if (request.method === "GET" && url.pathname === "/api/state") {
         const groups = store.listGroups().map((group) => ({ ...group,
+          blockedSenders: store.blockedSenderNumbers(group.groupId),
           destinationPath: groupDestination(group, configuration) }));
         const destinations = new Map(groups.map((group) => [group.groupId, group.destinationPath]));
         return json(200, {
           connection: source.status,
+          diagnostics: diagnostics?.status() || null,
           connectionBrowser: browserSelection.state(),
-          applicationVersion: configuration.standalonePilot ? applicationVersion + " · Desktop pilot" : applicationVersion,
+          applicationVersion: configuration.standalonePilot ? applicationVersion + " · Desktop" : applicationVersion,
           canStop: typeof shutdown === "function",
           windowsStartup: windowsStartup?.status || { available: false, enabled: false, registered: false,
             detail: "Automatic Windows startup is available in the installed normal app." },
@@ -149,6 +152,15 @@ export function createControlServer({
       if (request.method !== "POST")
         return json(404, { error: "Action not found." });
       const body = await readJson(request);
+      if (url.pathname === "/api/diagnostics/send") {
+        if (!diagnostics) throw new Error("Diagnostics are unavailable in this process.");
+        diagnostics.sync();
+        return json(202, { ok: true });
+      }
+      if (url.pathname === "/api/groups/blocked-senders") {
+        store.setBlockedSenderNumbers(validateGroupId(body.groupId), body.numbers);
+        return json(200, { ok: true });
+      }
       if (url.pathname === "/api/app/browser") {
         browserSelection.select(body.browser);
         // Selection is permitted only before a connection attempt starts.
@@ -194,6 +206,7 @@ export function createControlServer({
         return json(200, { ok: true });
       }
       if (url.pathname === "/api/connect") {
+        diagnostics?.record("connect_requested", { state: source.status.state, trigger: "manual" });
         void (automaticConnection ? automaticConnection.resume() : source.connect())
           .catch((error) => console.error("Connection error:", error.message));
         return json(202, { ok: true });

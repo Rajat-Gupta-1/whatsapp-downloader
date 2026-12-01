@@ -18,11 +18,20 @@ const desktopPilot = process.argv.includes("--desktop-pilot");
 const brandingOnly = process.argv.includes("--branding-only");
 if (brandingOnly && !desktopPilot) throw new Error("Branding verification requires the desktop pilot identity.");
 const packageVersion = JSON.parse(fs.readFileSync(path.join(project, desktopPilot ? "pilot/package.json" : "package.json"), "utf8")).version;
-const installerArgument = process.argv.slice(2).find(argument => !["--isolated-identity", "--desktop-pilot", "--branding-only"].includes(argument));
-const installer = path.resolve(installerArgument ?? path.join(project, `.build/verification-installers/WhatsappDownloader-Setup-${packageVersion}-x64-verification.exe`));
-if (!path.basename(installer).endsWith("-verification.exe"))
+const [installerArgument, baselineArgument] = process.argv.slice(2).filter(argument =>
+  !["--isolated-identity", "--desktop-pilot", "--branding-only"].includes(argument));
+const installerPrefix = desktopPilot ? "WhatsappDownloader-Desktop" : "WhatsappDownloader";
+const installer = path.resolve(installerArgument ?? path.join(project, `.build/verification-installers/${installerPrefix}-Setup-${packageVersion}-x64-verification.exe`));
+const baselineInstaller = baselineArgument ? path.resolve(baselineArgument) : installer;
+if (baselineArgument && !desktopPilot) throw new Error("A prior-version fixture requires the Desktop pilot QA edition.");
+if (![installer, baselineInstaller].every(file => path.basename(file).endsWith("-verification.exe")))
   throw new Error("Select the QA verification installer, not the regular staff installer.");
-const displayName = desktopPilot ? "Whatsapp downloader Desktop pilot QA" : "Whatsapp downloader QA";
+const desktopInstallerPattern = /^WhatsappDownloader-Desktop(?:Pilot)?-Setup-\d+\.\d+\.\d+-x64-verification\.exe$/i;
+if (desktopPilot && ![installer, baselineInstaller].every(file => desktopInstallerPattern.test(path.basename(file))))
+  throw new Error("Select Desktop QA verification installers.");
+const displayName = desktopPilot ? "Whatsapp downloader Desktop QA" : "Whatsapp downloader QA";
+const baselineDisplayName = desktopPilot && path.basename(baselineInstaller).includes("DesktopPilot")
+  ? "Whatsapp downloader Desktop pilot QA" : displayName;
 const appGuid = desktopPilot ? "{9530B20B-529B-47D5-BF57-8AA25F93862E}" : "{B642BF11-2779-4975-A934-5EF1BB82C183}";
 const registryKey = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" + appGuid + "_is1";
 try {
@@ -32,8 +41,9 @@ try {
   if (error.code !== 1) throw error;
 }
 const shortcutFolder = path.join(process.env.APPDATA, "Microsoft/Windows/Start Menu/Programs");
-const shortcuts = [`${displayName}.lnk`]
-  .map((name) => path.join(shortcutFolder, name));
+const shortcut = path.join(shortcutFolder, displayName + ".lnk");
+const baselineShortcut = path.join(shortcutFolder, baselineDisplayName + ".lnk");
+const shortcuts = [shortcut, baselineShortcut];
 if (shortcuts.some((file) => fs.existsSync(file)))
   throw new Error("Existing inbox shortcuts must not be changed by this isolated test.");
 
@@ -114,10 +124,21 @@ async function verifyDesktopStartup(enabled) {
   report[enabled ? "desktopStartupConsentAppliedInFixture" : "desktopStartupOptOutAppliedInFixture"] = true;
 }
 
-async function setup(name, destination = application) {
-  await run(installer, ["/CURRENTUSER", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/NOICONS",
-    `/TASKS=${name === "install" ? "backgroundstartup" : ""}`, `/DIR=${destination}`, `/LOG=${path.join(root, `${name}.log`)}`],
+async function setup(name, destination, executable = installer) {
+  const tasks = name === "install" ? "backgroundstartup" : "";
+  const logPath = path.join(root, name + ".log");
+  await run(executable, ["/CURRENTUSER", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/NOICONS",
+    "/TASKS=" + tasks, ...(destination ? ["/DIR=" + destination] : []), "/LOG=" + logPath],
   { windowsHide: true, timeout: 120000 });
+}
+
+function verifyInstalledPayload() {
+  const manifest = JSON.parse(fs.readFileSync(path.join(application, "BUILD_MANIFEST.json"), "utf8"));
+  for (const entry of manifest.files) {
+    const digest = createHash("sha256").update(fs.readFileSync(path.join(application, entry.path))).digest("hex");
+    assert.equal(digest, entry.sha256, "Installed payload differs: " + entry.path);
+  }
+  return manifest.files.length;
 }
 
 async function startDemo() {
@@ -181,28 +202,25 @@ async function stopDemo() {
 
 let installCompleted = false;
 try {
-  await setup("install");
+  await setup("install", application, baselineInstaller);
   installCompleted = true;
   assert.match(fs.readFileSync(path.join(root, "install.log"), "utf8"), /No existing installation record/);
   report.freshInstallWithoutRecordPassed = true;
   const initialChoice = JSON.parse(fs.readFileSync(path.join(application,"config/startup-choice.json"),"utf8"));
   assert.equal(initialChoice.enabled,true); assert.equal(typeof initialChoice.revision,"string");
   report.setupBackgroundPermissionRecorded = true;
-  assert.ok(shortcuts.every((file) => fs.existsSync(file)));
-  const manifest = JSON.parse(fs.readFileSync(path.join(application, "BUILD_MANIFEST.json"), "utf8"));
-  for (const entry of manifest.files) {
-    const digest = createHash("sha256").update(fs.readFileSync(path.join(application, entry.path))).digest("hex");
-    assert.equal(digest, entry.sha256, `Installed payload differs: ${entry.path}`);
-  }
+  assert.ok(fs.existsSync(baselineShortcut));
+  report.previousVersion = JSON.parse(fs.readFileSync(path.join(application, "package.json"), "utf8")).version;
   report.installPassed = true;
-  report.installedFilesVerified = manifest.files.length;
+  report.installedFilesVerified = verifyInstalledPayload();
   if (desktopPilot) {
     fs.mkdirSync(desktopData, { recursive: true });
     await verifyDesktopStartup(true);
     if (!brandingOnly) await verifyDesktopLauncher(true);
   }
   let request = await startDemo();
-  await assert.rejects(() => setup("blocked-running-upgrade"), error => Number.isInteger(error.code) && error.code > 0);
+  await assert.rejects(() => setup("blocked-running-upgrade", desktopPilot ? undefined : application), error => Number.isInteger(error.code) && error.code > 0);
+  assert.match(fs.readFileSync(path.join(root, "blocked-running-upgrade.log"), "utf8"), /Stop Whatsapp downloader for all Windows users/);
   report.runningUpgradeBlocked = true;
   assert.equal((await request("state")).groups.length, 0);
   await request("connect", {});
@@ -231,13 +249,35 @@ try {
   const settings = JSON.parse(fs.readFileSync(settingsPath, "utf8"));
   settings.maximumDownloadAttempts = 7;
   fs.writeFileSync(settingsPath, JSON.stringify(settings));
-  await setup("upgrade");
-  const updatedChoice = JSON.parse(fs.readFileSync(path.join(application,"config/startup-choice.json"),"utf8"));
-  assert.equal(updatedChoice.enabled,false); assert.notEqual(updatedChoice.revision,initialChoice.revision);
-  report.setupBackgroundOptOutRecorded = true;
   if (desktopPilot) {
+    const preferencePath = path.join(desktopData, "WhatsappDownloaderPilot/.local/startup-preferences.json");
+    const preference = JSON.parse(fs.readFileSync(preferencePath, "utf8"));
+    fs.writeFileSync(preferencePath, JSON.stringify({ ...preference, enabled: false }));
     await verifyDesktopStartup(false);
+  }
+  await setup("upgrade", desktopPilot ? undefined : application);
+  report.updatedVersion = JSON.parse(fs.readFileSync(path.join(application, "package.json"), "utf8")).version;
+  assert.equal(report.updatedVersion, packageVersion);
+  if (baselineArgument) assert.notEqual(report.updatedVersion, report.previousVersion);
+  report.updatedFilesVerified = verifyInstalledPayload();
+  const { stdout: uninstallDisplayName } = await run("reg.exe", ["query", registryKey, "/v", "DisplayName"], { windowsHide: true });
+  assert.equal(uninstallDisplayName.match(/REG_SZ\s+([^\r\n]+)/)?.[1].trim(), displayName);
+  assert.ok(fs.existsSync(shortcut));
+  if (shortcut !== baselineShortcut) {
+    assert.equal(fs.existsSync(baselineShortcut), false);
+    report.legacyStartMenuShortcutReplaced = true;
+  }
+  const updatedChoice = JSON.parse(fs.readFileSync(path.join(application,"config/startup-choice.json"),"utf8"));
+  if (desktopPilot) {
+    assert.deepEqual(updatedChoice, initialChoice);
+    report.customFolderReusedWithoutDirOverride = true;
+    await verifyDesktopStartup(false);
+    report.existingDashboardStartupChoicePreserved = true;
     if (!brandingOnly) await verifyDesktopLauncher(false);
+  } else {
+    assert.equal(updatedChoice.enabled, false);
+    assert.notEqual(updatedChoice.revision, initialChoice.revision);
+    report.setupBackgroundOptOutRecorded = true;
   }
   assert.equal(JSON.parse(fs.readFileSync(settingsPath, "utf8")).maximumDownloadAttempts, 7);
   request = await startDemo();
@@ -245,6 +285,12 @@ try {
   assert.equal(state.groups.length, 1);
   assert.equal(state.summary.saved, 1);
   assert.equal(createHash("sha256").update(fs.readFileSync(file)).digest("hex"), expectedHash);
+  if (desktopPilot) {
+    assert.deepEqual(state.groups[0].blockedSenders, []);
+    await request("groups/blocked-senders", { groupId: state.groups[0].groupId, numbers: ["+91 98765 43210"] });
+    assert.deepEqual((await request("state")).groups[0].blockedSenders, ["919876543210"]);
+    report.upgradedSenderRulesAvailable = true;
+  }
   await stopDemo();
   report.upgradePreservesData = true;
   await run(path.join(application, "unins000.exe"), ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
@@ -283,7 +329,9 @@ try {
     }
   }
   fs.mkdirSync(path.join(project, "test-results"), { recursive: true });
-  fs.writeFileSync(path.join(project, desktopPilot ? "test-results/desktop-distribution-lifecycle.json" : "test-results/distribution-lifecycle.json"), JSON.stringify(report, null, 2));
+  const evidenceName = baselineArgument ? "desktop-version-upgrade.json" :
+    desktopPilot ? "desktop-distribution-lifecycle.json" : "distribution-lifecycle.json";
+  fs.writeFileSync(path.join(project, "test-results", evidenceName), JSON.stringify(report, null, 2));
 }
 if (report.cleanupFailure) throw new Error(`Installer test cleanup failed: ${report.cleanupFailure}`);
 console.log(JSON.stringify(report, null, 2));

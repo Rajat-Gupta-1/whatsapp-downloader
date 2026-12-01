@@ -18,13 +18,13 @@ export class AutomaticConnection {
     return this.check();
   }
 
-  resume() { this.enabled = true; return this.check(); }
+  resume() { this.enabled = true; return this.check(true); }
   suspend() { this.enabled = false; }
 
-  check() {
+  check(explicitConnect = false) {
     if (this.running) return this.running;
     if (this.stopping || !this.enabled ||
-        !["disconnected", "error"].includes(this.source.status.state)) return Promise.resolve();
+        !["disconnected", "error", ...(explicitConnect ? ["linkRequired"] : [])].includes(this.source.status.state)) return Promise.resolve();
     this.running = Promise.resolve().then(() => this.source.connect())
       .catch(() => this.onError("Automatic connection could not finish. It will retry while enabled."))
       .finally(() => { this.running = null; });

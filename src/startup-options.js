@@ -18,7 +18,7 @@ export function readStartupOptions(argumentsList = process.argv.slice(2)) {
   if (values["data-root"] !== undefined && !values["data-root"].trim())
     throw new Error("--data-root must name a writable local folder.");
   if (values["standalone-pilot"] && (values.demo || values["data-root"]))
-    throw new Error("The standalone pilot uses its own data and startup options.");
+    throw new Error("The desktop edition uses its own data and startup options.");
   if (values["startup-fixture-key"] && (!values["standalone-pilot"] ||
       !/^Software\\ClientInvoiceInboxTests\\Startup-[a-f\d-]{36}$/i.test(values["startup-fixture-key"])))
     throw new Error("Only a disposable standalone startup fixture is supported.");

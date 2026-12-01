@@ -1,21 +1,40 @@
-Whatsapp downloader Desktop pilot 1.7.1
+Whatsapp downloader Desktop 1.8.1
 
-This test candidate installs a standalone Windows dashboard and direct WhatsApp
+This setup installs the Windows desktop dashboard and direct WhatsApp
 collector. Default program location is Program Files. Microsoft Edge WebView2
 Runtime is required for the dashboard. Open the Start menu shortcut and choose
 Connect WhatsApp to link this computer.
 
-Setup asks whether to run silently after Windows sign-in. This option starts
-unchecked. The dashboard also offers an opt-out. Start the normal shortcut once
-after a silent setup to apply its saved choice as the operator.
+Fresh setup asks whether to run silently after Windows sign-in. This option
+starts unchecked. The dashboard lets you change it later. Start the normal
+shortcut once after a silent fresh setup to apply your choice.
 
-Data and login stay in your private WhatsappDownloaderPilot app-data folder.
-Pilot downloads use its Downloads tree. Stop the inbox and close its window
-before upgrade or uninstall. Saved data survives uninstall.
+Choose an existing client folder or use the suggested Downloads\client-name
+folder. Existing group destinations and saved files stay where they are.
+Data and login stay in your private app-data folder. Stop the inbox and close
+its window before upgrade or uninstall.
+
+Use Blocked senders on a client group to exclude specific international phone
+numbers in that group. It applies to live, catch-up, older files and retries.
+Blocked files and unverified sender numbers appear in Download activity for
+review. Remove the block and use Retry to reconsider a held file.
+
+This version uses database schema 6 and creates a consistent pre-migration
+snapshot. For rollback to 1.7.3, restore the matching stopped-app backup.
+
+Support logs record connection codes and download decisions locally, with
+automatic copies to \\plusone-server\DCSWRepository\Whatsapp downloader logs.
+Open Support logs at the bottom of Overview for this computer's support ID,
+local folder and transfer result. Send logs now retries a transfer immediately.
+No client names, phone numbers, document contents or login secrets are included.
+An unavailable shared folder does not stop collection. Each computer keeps four
+rotating files of up to 1 MB locally and in its own support folder on the share.
 
 Offline deliveries use the usual group monitoring periods. Paused periods are
 excluded. Date-range requests check exposed attachment history and may report
 partial coverage. A direct WhatsApp link can expire and require linking again.
 
-Coordinate team updates manually. Verify a harmless sample and sign-in startup
-on each target computer before relying on collection.
+Use Update app on Overview for the team update steps. Run a newer setup over the
+existing installation in the same scope. Setup reuses the existing program
+folder and keeps your sign-in startup choice. Verify a harmless sample and
+sign-in startup on each target computer before relying on collection.

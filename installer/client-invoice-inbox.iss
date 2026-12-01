@@ -11,13 +11,15 @@
 #ifdef DesktopPilotBuild
   #define LauncherName "StandaloneLauncher.exe"
   #ifdef VerificationBuild
-    #define DisplayName "Whatsapp downloader Desktop pilot QA"
+    #define DisplayName "Whatsapp downloader Desktop QA"
+    #define LegacyDisplayName "Whatsapp downloader Desktop pilot QA"
     #define AppIdentity "{{9530B20B-529B-47D5-BF57-8AA25F93862E}"
     #define DataDirectoryName "WhatsappDownloaderPilotQA"
     #define UninstallRegistryKey "Software\Microsoft\Windows\CurrentVersion\Uninstall\{9530B20B-529B-47D5-BF57-8AA25F93862E}_is1"
     #define OutputSuffix "-verification"
   #else
-    #define DisplayName "Whatsapp downloader Desktop pilot"
+    #define DisplayName "Whatsapp downloader Desktop"
+    #define LegacyDisplayName "Whatsapp downloader Desktop pilot"
     #define AppIdentity "{{6C09AC7D-0D56-4ACD-B9F8-83F10A18F74C}"
     #define DataDirectoryName "WhatsappDownloaderPilot"
     #define UninstallRegistryKey "Software\Microsoft\Windows\CurrentVersion\Uninstall\{6C09AC7D-0D56-4ACD-B9F8-83F10A18F74C}_is1"
@@ -44,7 +46,11 @@
 AppId={#AppIdentity}
 AppName={#DisplayName}
 AppVersion={#AppVersion}
+#if defined(DesktopPilotBuild) && !defined(VerificationBuild)
+AppVerName={#DisplayName} {#AppVersion}
+#else
 AppVerName={#DisplayName} {#AppVersion} (test candidate)
+#endif
 DefaultDirName={code:DefaultProgramFolder}
 UsePreviousAppDir=no
 UsePreviousPrivileges=no
@@ -59,7 +65,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir={#OutputDirectory}
 #ifdef DesktopPilotBuild
-OutputBaseFilename=WhatsappDownloader-DesktopPilot-Setup-{#AppVersion}-x64{#OutputSuffix}
+OutputBaseFilename=WhatsappDownloader-Desktop-Setup-{#AppVersion}-x64{#OutputSuffix}
 #else
 OutputBaseFilename=WhatsappDownloader-Setup-{#AppVersion}-x64{#OutputSuffix}
 #endif
@@ -73,11 +79,19 @@ SetupIconFile=..\public\logo.ico
 CloseApplications=no
 RestartApplications=no
 SetupLogging=yes
+#ifdef DesktopPilotBuild
+InfoAfterFile={#PayloadDirectory}\INSTALLATION.txt
+#else
 InfoAfterFile=INSTALLATION.txt
+#endif
 VersionInfoVersion={#AppVersion}.0
 
 [Tasks]
+#ifdef DesktopPilotBuild
+Name: "backgroundstartup"; Description: "Allow Whatsapp downloader to run silently after I sign into Windows"; Flags: unchecked; Check: NeedsStartupChoice
+#else
 Name: "backgroundstartup"; Description: "Allow Whatsapp downloader to run silently after I sign into Windows"; Flags: unchecked
+#endif
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 
 [Files]
@@ -93,7 +107,11 @@ Source: "{#PayloadDirectory}\config\default-settings.json"; DestDir: "{app}\conf
 [Icons]
 Name: "{autoprograms}\{#DisplayName}"; Filename: "{app}\{#LauncherName}"; WorkingDir: "{app}"; IconFilename: "{app}\public\logo.ico"
 ; Demo remains available deliberately through Try Demo.cmd, not a confusing default shortcut.
+#ifdef DesktopPilotBuild
+Name: "{autodesktop}\{#DisplayName}"; Filename: "{app}\{#LauncherName}"; WorkingDir: "{app}"; IconFilename: "{app}\public\logo.ico"; Check: ShouldCreateDesktopShortcut
+#else
 Name: "{autodesktop}\{#DisplayName}"; Filename: "{app}\{#LauncherName}"; WorkingDir: "{app}"; Tasks: desktopicon; IconFilename: "{app}\public\logo.ico"
+#endif
 
 [InstallDelete]
 #ifndef VerificationBuild
@@ -118,8 +136,49 @@ Filename: "{app}\{#LauncherName}"; Parameters: "--remove-startup"; Flags: runhid
 Type: files; Name: "{app}\config\startup-choice.json"
 
 [Code]
+#ifdef DesktopPilotBuild
+var PreserveStartupChoice, ReplaceLegacyShortcuts: Boolean;
+
+function ShouldCreateDesktopShortcut: Boolean;
+begin
+  Result := WizardIsTaskSelected('desktopicon') or
+    (ReplaceLegacyShortcuts and FileExists(ExpandConstant('{autodesktop}\{#LegacyDisplayName}.lnk')));
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssPostInstall) and ReplaceLegacyShortcuts then begin
+    DeleteFile(ExpandConstant('{autoprograms}\{#LegacyDisplayName}.lnk'));
+    DeleteFile(ExpandConstant('{autodesktop}\{#LegacyDisplayName}.lnk'));
+  end;
+end;
+#endif
+
+function InstallRegistryRoot: Integer;
+begin
+  if IsAdminInstallMode then Result := HKLM else Result := HKCU;
+end;
+
+#ifdef DesktopPilotBuild
+function PreviousProgramFolder: String;
+begin
+  if not RegQueryStringValue(InstallRegistryRoot, '{#UninstallRegistryKey}', 'InstallLocation', Result) then Result := '';
+end;
+
+function NeedsStartupChoice: Boolean;
+var Folder: String;
+begin
+  Folder := PreviousProgramFolder;
+  Result := (Trim(Folder) = '') or not FileExists(AddBackslash(Folder) + 'config\startup-choice.json');
+end;
+#endif
+
 function DefaultProgramFolder(Param: String): String;
 begin
+#ifdef DesktopPilotBuild
+  Result := PreviousProgramFolder;
+  if Trim(Result) <> '' then Exit;
+#endif
   if IsAdminInstallMode then Result := ExpandConstant('{commonpf64}\{#DisplayName}')
   else Result := ExpandConstant('{localappdata}\Programs\{#DisplayName}');
 end;
@@ -127,6 +186,10 @@ end;
 procedure WriteStartupChoice;
 var Enabled: String;
 begin
+#ifdef DesktopPilotBuild
+  { Keep the original setup revision so later per-user dashboard choices survive. }
+  if PreserveStartupChoice then Exit;
+#endif
   if WizardIsTaskSelected('backgroundstartup') then Enabled := 'true' else Enabled := 'false';
   if not SaveStringToFile(ExpandConstant('{app}\config\startup-choice.json'), '{"enabled":' + Enabled + ',"revision":"' + GetDateTimeString('yyyymmddhhnnsszzz', '-', ':') + '"}', False) then
     RaiseException('The background permission choice could not be saved.');
@@ -204,9 +267,14 @@ end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var PreviousFolder: String; CurrentRoot, OtherRoot, RuntimeExit: Integer;
+#ifdef DesktopPilotBuild
+    PreviousDisplayName: String;
+#endif
 begin
   Result := '';
 #ifdef DesktopPilotBuild
+  PreserveStartupChoice := False;
+  ReplaceLegacyShortcuts := False;
   ExtractTemporaryFile('DesktopWindow.exe');
   ExtractTemporaryFile('Microsoft.Web.WebView2.Core.dll');
   ExtractTemporaryFile('Microsoft.Web.WebView2.WinForms.dll');
@@ -221,8 +289,8 @@ begin
     Exit;
   end;
 #endif
-  if IsAdminInstallMode then begin CurrentRoot := HKLM; OtherRoot := HKCU; end
-  else begin CurrentRoot := HKCU; OtherRoot := HKLM; end;
+  CurrentRoot := InstallRegistryRoot;
+  if IsAdminInstallMode then OtherRoot := HKCU else OtherRoot := HKLM;
   if RegKeyExists(OtherRoot, '{#UninstallRegistryKey}') then begin
     Result := 'An older installation uses a different installation scope. Stop and uninstall that program first, then install here. Your saved login, settings and client files are retained.';
     Exit;
@@ -244,6 +312,11 @@ begin
       Result := 'To change the program location, stop and uninstall the older program first. Your saved login, settings and client files are retained. Then install into Program Files.';
       Exit;
     end;
+#ifdef DesktopPilotBuild
+    PreserveStartupChoice := FileExists(AddBackslash(PreviousFolder) + 'config\startup-choice.json');
+    if RegQueryStringValue(CurrentRoot, '{#UninstallRegistryKey}', 'DisplayName', PreviousDisplayName) then
+      ReplaceLegacyShortcuts := CompareText(PreviousDisplayName, '{#LegacyDisplayName}') = 0;
+#endif
   end else begin
     Log('No existing installation record for this installer identity and scope.');
   end;

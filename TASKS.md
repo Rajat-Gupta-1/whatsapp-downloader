@@ -38,6 +38,10 @@ Scope approved 28 October 2026. All estimates below are engineering estimates, n
 | TASK-030 | Private GitHub source repository | Source control | P1 | COMPLETED | 029 | S |
 | TASK-031 | Staff browser selection and duplicate launch recovery | Reliability/Packaging/UI | P0 | COMPLETED | 030 | L |
 | TASK-032 | Standalone desktop and direct WhatsApp pilot | Integration/UI | P1 | TESTING | 031 | L |
+| TASK-033 | Desktop in-place update and compact range requests | Packaging/UI | P1 | COMPLETED | 024,027 | M |
+| TASK-034 | Office Desktop branding and client destinations | Packaging/UI | P1 | COMPLETED | 018,033 | M |
+| TASK-035 | Group-specific blocked senders | Collection/UI | P1 | COMPLETED | 018,034 | M |
+| TASK-036 | Office diagnostics and explicit relink recovery | Reliability/Support | P0 | COMPLETED | 035 | M |
 
 IDs below use full TASK prefixes in references even when the dependency table abbreviates them. Statuses are task acceptance results, not forecasts.
 
@@ -244,3 +248,27 @@ The operator completed the Windows restart and sample-send step. Installed1.7.1 
 #### Independent staff-PC acceptance, 5 November
 
 Operator-reported PASS for empty fresh installation, independent WhatsApp linking and sample document download on one staff computer. Remote hashes, staff sign-in restart and connected resource comparison were not asserted. This closes the previously outstanding staff fresh-install/link/download sample step. Preserve separate remaining acceptance details rather than infer completion of every TASK-032 criterion.
+
+### TASK-033 — Desktop in-place update and compact range requests
+
+Desktop 1.7.2 links to an in-app update guide and upgrades the existing program folder in place. Keep setup consent revision and operator data, and keep active-install and relocation checks. Show three recent historical requests with active jobs prioritized and retain access to others in a bounded disclosure. PRD-FR-048/049, TRD §39, WF-007/008/010. Expected files are the Inno script, Overview, team guide and fixture verifiers. Acceptance requires isolated 1.7.1-to-1.7.2 and fresh setup checks, clean payload verification and hidden browser regression. Scope is coordinator-managed updates.
+
+Evidence. Both isolated lifecycles passed with 2,295 files verified before and after upgrade. Upgrade without a directory argument reused the custom path and retained the per-user startup opt-out, settings, group and saved attachment. Running and relocation blocks held. Core 179, direct adapter 4 and headless UI regression passed. See current state for artifact verification and remaining rollout checks.
+
+### TASK-034 — Office Desktop branding and client destinations
+
+Rename the desktop installer, shortcut, window and release instructions. Keep 1.7.2 update identity and data, replace its old shortcuts, and allow validated destinations outside the original download tree. Preserve existing paths, fallback resolution and folder ownership. PRD-FR-050, TRD §40, WF-002/007/010. Verify configuration, folder validation, UI, clean payload and isolated fresh and upgrade lifecycles.
+
+Evidence. Native 180, desktop adapter 4 and hidden UI checks passed. Both isolated installer lifecycles passed. The 1.7.2 upgrade reused the custom folder, replaced the legacy Start menu shortcut and kept settings, the startup opt-out, group and saved sample. All 2,295 final payload files matched. Operator and staff-PC checks remain separate.
+
+### TASK-035 — Group-specific blocked senders
+
+PRD-FR-051, TRD §41, WF-013. Add a per-group number list with country codes and removable entries. Enforce the current list before media retrieval and publication for live, offline recovery, explicit history and retries. Resolve WhatsApp LIDs through supplied phone aliases or local authenticated mappings. Unknown senders are held when a group has rules. Preserve accepted work and saved files. Verify exact number/group matching, identities, retry and mid-download changes, API access, modal behavior, migration snapshots and installer upgrade. Files include storage, adapters, downloader, Overview and regression fixtures. Complete local acceptance separately from live account verification.
+
+Evidence. Native 187, adapter 5, hidden UI, consistent schema-5 backup/restart, payload privacy and hash checks passed. Final isolated 1.7.3-to-1.8.0 and fresh 1.8.0 install/repeat upgrade/uninstall passed. The upgraded API stores sender rules and existing settings, files and startup preference persist. [Verification record](docs/testing/GROUP_SENDER_BLOCKS_2026-11-28.md). Live sender-rule acceptance remains an operator rollout check.
+
+### TASK-036 — Office diagnostics and explicit relink recovery
+
+PRD-FR-052/053, TRD §42 and WF-014. Add bounded structured local logs and automatic shared-folder copies for the authorized office share. Record connection states/codes, download acceptance/attempts/outcomes, duplicate-copy decisions and recovery/import status, using opaque client/document references. Show transfer status, support ID and explicit send. Keep collection independent of unavailable logging or SMB. Fix explicit Connect from linkRequired while background recovery still waits for operator action in that state. Tests cover privacy, retention, safe copy paths, timeout/single flight, relink behavior, duplicate evidence, native/UI and isolated installer lifecycle. The actual staff-PC disconnect/duplicate causes remain to be established from logs.
+
+Local completion evidence. Native 192, direct adapter 6 and hidden UI passed. The authorized share accepted a harmless probe. Final 1.8.0-to-1.8.1 and fresh-install QA lifecycles passed, retaining settings, group/download records, files and startup preference. Final payload checks passed for 2,298 files and 49 source assets. [Verification record](docs/testing/OFFICE_DIAGNOSTICS_2026-12-01.md). Affected-PC permissions, unexpected logout cause and reported extra copies remain operator diagnosis.

@@ -53,6 +53,29 @@ async function openFixture(t, download = async () => Readable.from([bytes]), sel
   return { source, socket, stateFolder };
 }
 
+test("sender identity resolves phone and LID participants and survives indexed history", async t => {
+  const { source, socket } = await openFixture(t);
+  const phone = "919876543210";
+  const lid = "123456789012345@lid";
+  socket.signalRepository = { lidMapping: { getPNForLID: async id => id === lid ? phone + "@s.whatsapp.net" : null } };
+  socket.user = { id: phone + ":2@s.whatsapp.net" };
+  const record = document();
+  record.key.participant = lid;
+  record.key.participantAlt = phone + "@s.whatsapp.net";
+  source.acceptMessages([record]);
+  const [message] = source.index.history(selectedGroup, 0, 10);
+  assert.equal(await source.resolveSenderPhone(source.downloadable(message)), phone);
+  const legacy = { ...message };
+  delete legacy.participant;
+  delete legacy.participantAlt;
+  assert.equal(await source.resolveSenderPhone(source.downloadable(legacy)), phone);
+  assert.equal(await source.resolveSenderPhone({ author: phone + ":3@s.whatsapp.net" }), phone);
+  assert.equal(await source.resolveSenderPhone({ author: "111111111111111@lid" }), null);
+  assert.equal(await source.resolveSenderPhone({ fromMe: true }), phone);
+  assert.equal(await source.resolveSenderPhone({ author: phone + "@s.whatsapp.net", participantAlt: "919876543211@s.whatsapp.net" }), null);
+  assert.equal(await source.resolveSenderPhone({ author: undefined, participantAlt: phone + "@s.whatsapp.net" }), null);
+});
+
 test("only exact selected group attachments enter the live and historical adapter", async t => {
   const { source, socket } = await openFixture(t);
   const textOnly = document();
@@ -77,6 +100,24 @@ test("only exact selected group attachments enter the live and historical adapte
   await assert.rejects(source.fetchHistory(otherGroup, { since: 0, limit: 100 }));
   const message = await source.getMessage(live[0].id._serialized);
   assert.equal((await message.downloadMedia()).data, bytes.toString("base64"));
+});
+
+test("disconnect diagnostics record only the protocol code and a transient close can reconnect", async t => {
+  const { source, socket } = await openFixture(t);
+  const events = [];
+  source.configuration.diagnostics = { record: (event, fields) => events.push({ event, fields }) };
+  socket.ev.emit("connection.update", { connection: "close",
+    lastDisconnect: { error: { output: { statusCode: 408 }, message: "SECRET TOKEN" } } });
+  assert.equal(source.status.state, "disconnected");
+  assert.deepEqual(events[0], { event: "connection_closed", fields: { disconnectCode: 408 } });
+  await source.connect();
+  assert.equal(source.status.state, "connecting");
+  socket.ev.emit("connection.update", { connection: "close",
+    lastDisconnect: { error: { output: { statusCode: 401 } } } });
+  assert.equal(source.status.state, "linkRequired");
+  await source.connect();
+  assert.equal(source.status.state, "connecting");
+  assert.doesNotMatch(JSON.stringify(events), /SECRET/);
 });
 
 test("invalid paths, corrupted content and oversized media cannot publish", async t => {

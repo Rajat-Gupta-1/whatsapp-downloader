@@ -140,3 +140,9 @@ ADR-014 supersedes optional manual dates and QR troubleshooting-card placement. 
 ## Desktop logo refinement
 
 The approved logo uses a cream chat bubble, dark download arrow and mint folder on the existing dark-green rounded square. The SVG appears in the dashboard. The Windows icon embeds seven antialiased sizes from 16 to 256 pixels. The desktop window explicitly uses its executable icon. [Logo preview](ui/downloader-logo.png).
+
+Overview links directly to Update app in the local team guide. Download older files shows three recent requests, with active requests first. More recent requests shows its count and opens a keyboard-scrollable list with the same request actions.
+
+Each configured group has a Blocked senders button showing its count when nonzero. A separate accessible modal identifies the client and group, accepts international numbers on separate lines or separated by commas, and offers Save and Cancel. Validation errors stay in the dialog. Empty Save clears the list. Activity shows the reason for a held download and offers the existing Retry after the operator changes the rule.
+
+Support logs is a collapsed section beneath the duplicate explanation. It shows the support ID, local diagnostic folder, shared target, transfer result and last successful transfer time. Send logs now is disabled during transfer or when sharing or local logging is unavailable. A share failure explicitly explains that local logs remain available.

@@ -99,3 +99,39 @@ The operator reported restarting Windows and sending a document as instructed. T
 ## Staff-PC acceptance, 5 November
 
 The operator reports a separate staff computer installed with empty state, linked that operator's WhatsApp account and downloaded a sample document correctly. Record fresh setup, independent linking and sample collection as operator-reported PASS. This staff result was not inspected remotely. Current-operator restart/sign-in already passed. A restart/sign-in check on the staff computer remains the practical next rollout check. TASK-032 remains TESTING for its remaining connected resource comparison and target acceptance details. The separate unsigned Desktop pilot supports controlled team rollout based on the recorded evidence.
+
+## Desktop pilot 1.7.2 office update, 10 November
+
+TASK-033 completed. Overview now links to the local Update app guide. Desktop setup defaults to the existing program folder in the selected scope and keeps the setup revision so the dashboard startup preference persists. Download older files displays three recent requests with active ones first. The remaining recent requests expand into a scrollable list.
+
+Verified isolated per-user QA 1.7.1-to-1.7.2 upgrade and fresh 1.7.2 install, repeat upgrade and uninstall. Both upgrade runs reused a custom folder without /DIR and kept the opt-out, custom settings, group, download record and saved file. The active-run and relocation blocks held. The hidden browser verified the update link, list counts, active ordering, scroll and access to retry. Core 179 and adapter 4 tests passed. All 2,295 final payload hashes, 46 source files and tool/runtime publisher checks passed. Local evidence is in test-results/desktop-version-upgrade.json, test-results/desktop-distribution-lifecycle.json and test-results/desktop-gap-artifact.json.
+
+The unsigned regular office installer is dist/WhatsappDownloader-DesktopPilot-Setup-1.7.2-x64.exe with SHA-256 cd4153ab3e2d126e76fcbb5d4727b8c6f353da7e4183d239e50e514ae86cda07. Automated checks used the separate QA identity and disposable data and registry fixtures. No live upgrade or separate staff-PC 1.7.2 upgrade has been verified. The next rollout check is a same-scope upgrade on one staff PC, followed by startup and a sample attachment.
+
+The operator confirmed on 10 November that they are using the Desktop pilot 1.7.2 installer for the office rollout. Staff installation and upgrade outcomes for this version have yet to be reported.
+
+## Desktop 1.7.3 office installer, 10 November
+
+TASK-034 completed. Setup, Windows app entry, shortcuts and dashboard identify Whatsapp downloader Desktop. Fresh setup uses the new program folder name. A 1.7.2 upgrade keeps its program path, installation identity, private data and startup preference. New group suggestions use the user's Downloads folder. Browse and typed paths can select existing client folders outside the former test tree, subject to the group-ownership, link and protected-path checks. Existing groups and accepted files retain their locations.
+
+Local checks passed for 180 native tests, 4 direct adapter tests, hidden control-panel regression, and isolated 1.7.2-to-1.7.3 and fresh 1.7.3 install/repeat upgrade/uninstall. The upgrade reused a custom path, changed the Windows app entry, replaced the former Start menu shortcut and retained the test group, download, settings and startup opt-out. All 2,295 payload hashes, 46 source assets and bundled binary provenance checks passed. Local reports are in test-results/desktop-release-upgrade.log, test-results/desktop-release-fresh.log and test-results/desktop-gap-artifact.json.
+
+Distribute dist/WhatsappDownloader-Desktop-Setup-1.7.3-x64.exe and its matching checksum. SHA-256 is 81e413a94090dcb27f16642110e7d70449af2a02c6ec8be94777448222e5575f. This unsigned build supersedes 1.7.2 for distribution. Live staff-PC upgrade and a native Browse selection on a staff PC remain operator checks.
+
+## Desktop 1.8.0 group-specific sender blocks, 28 November
+
+TASK-035 completed locally. Each configured group has a Blocked senders dialog accepting international numbers. Lists persist per exact group ID and apply before retrieving and publishing unsaved live, recovered, explicitly imported and retried attachments. Blocked senders and unresolvable numbers appear as reviewable failed records without automatic media retries. Clear a block and use Retry to reconsider held records. Saved files and previously accepted paths remain intact.
+
+Native 187 and desktop adapter 5 tests passed. The hidden UI passed save, normalization, validation, cancel, clear, narrow layout and existing dashboard/activity regression. Schema 6 produces a consistent pre-migration snapshot. Both final-payload QA lifecycles passed, including 1.7.3-to-1.8.0 upgrade, custom-folder reuse, startup opt-out, retained settings/groups/files, the new sender API and uninstall retention. All 2,296 payload files, 47 source assets and bundled runtime publisher checks passed.
+
+The unsigned installer is dist/WhatsappDownloader-Desktop-Setup-1.8.0-x64.exe with SHA-256 f7d8e55a1d51e7af03a1f5adf94cfc109cb373e616dc43cf0645776b1443a5d4. It supersedes 1.7.3 for office distribution. [Verification record](testing/GROUP_SENDER_BLOCKS_2026-11-28.md). The operator's installed app and account were left running. The next check is one allowed and blocked sample on an upgraded linked staff computer, including the same sender in another group. Rollback requires the matching pre-schema-6 stopped backup.
+
+## Desktop 1.8.1 support diagnostics, 1 December
+
+TASK-036 completed locally. Structured, bounded logs now record connection states/codes, health, queue/download and duplicate decisions and recovery/import results. The desktop copies the four log files to the authorized office share once per minute under its own support ID. Overview provides Support logs, transfer state, local fallback location and Send logs now. A validated harmless probe succeeded from the development computer. Actual staff-account share access remains to be checked.
+
+Fixed the connection supervisor's explicit Connect path from linkRequired. Background retries still wait in that state. The actual reason for the staff computer's disconnects and extra invoice copies remains unknown. Exact-byte deduplication fixtures pass. Logs now distinguish missing or changed earlier copies and same-name different-byte files. No existing operator session, files or installation were modified.
+
+Native 192, direct adapter 6 and hidden UI checks passed. The final-payload QA 1.8.0-to-1.8.1 upgrade and fresh install/repeat-upgrade/uninstall passed, retaining settings, group/download records, client files and startup preference. All 2,298 payload hashes, 49 source assets and runtime/tool publishers passed. Schema remains 6. [Verification record](testing/OFFICE_DIAGNOSTICS_2026-12-01.md).
+
+Distribute dist/WhatsappDownloader-Desktop-Setup-1.8.1-x64.exe with its checksum. SHA-256 a662db61cd51eb91b60370e7bb289bd11f62e91afa3a2f9fe77f8b63398077e7. The installer is unsigned. Next, upgrade the affected staff computer, check Support logs transfer status and collect its support-ID folder after a recurrence, together with the approximate time and installed version.

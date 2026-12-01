@@ -38,11 +38,11 @@ internal static class StandaloneLauncher {
                 launcher.Start();
                 launcher.WaitForExit();
                 if (launcher.ExitCode != 0 && !quiet)
-                    MessageBox.Show("The desktop inbox could not open. Check that setup completed and Microsoft Edge WebView2 Runtime is installed.", "Whatsapp downloader Desktop pilot");
+                    MessageBox.Show("The desktop inbox could not open. Check that setup completed and Microsoft Edge WebView2 Runtime is installed.", "Whatsapp downloader Desktop");
                 return launcher.ExitCode;
             }
         } catch {
-            if (!quiet) MessageBox.Show("The desktop inbox could not start. Run setup to repair the program files.", "Whatsapp downloader Desktop pilot");
+            if (!quiet) MessageBox.Show("The desktop inbox could not start. Run setup to repair the program files.", "Whatsapp downloader Desktop");
             return 1;
         }
     }

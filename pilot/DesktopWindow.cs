@@ -21,7 +21,7 @@ internal static class DesktopWindow {
         using (var window = new Form())
         using (var dashboard = new WebView2())
         using (var timeout = new Timer()) {
-            window.Text = "Whatsapp downloader · Desktop pilot";
+            window.Text = "Whatsapp downloader Desktop";
             window.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             window.Width = 1160;
             window.Height = 820;

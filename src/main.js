@@ -14,6 +14,7 @@ import { AutomaticConnection } from "./services/automatic-connection.js";
 import { MediaRetries } from "./services/media-retries.js";
 import { WindowsStartup, canManageWindowsStartup, createStartupRegistry } from "./windows/windows-startup.js";
 import { standalonePilotRoot } from "./standalone-pilot.js";
+import { DiagnosticLog } from "./diagnostics/diagnostic-log.js";
 
 const startupOptions = readStartupOptions();
 const configuration = readConfiguration({
@@ -62,9 +63,19 @@ if (process.platform === "win32") void prepareFolderPicker(configuration).catch(
   console.error("Folder picker preparation failed. Typed folder paths remain available.");
 });
 
+const applicationVersion = JSON.parse(fs.readFileSync(path.join(projectFolder, "package.json"), "utf8")).version;
+const diagnostics = new DiagnosticLog({ stateFolder: configuration.stateFolder,
+  sharedFolder: configuration.demo || startupOptions.startupFixtureKey || process.env.INBOX_DESKTOP_VERIFY === "1"
+    ? "" : configuration.diagnosticsSharedFolder, version: applicationVersion });
+configuration.diagnostics = diagnostics;
+const diagnosticError = phase => error => diagnostics.record("app_fault", {
+  phase, code: error?.code || "unknown", errorType: error?.name,
+});
+process.on("uncaughtExceptionMonitor", diagnosticError("process"));
 const store = new DownloadStore(
   path.join(configuration.stateFolder, "inbox.sqlite"),
 );
+store.diagnostics = diagnostics;
 async function createSource() {
   if (configuration.demo) return new DemoConnection();
   if (configuration.standalonePilot) {
@@ -75,12 +86,15 @@ async function createSource() {
   return new WhatsAppConnection(configuration);
 }
 const source = await createSource();
-const downloader = new AttachmentDownloader({ store, source, configuration });
+diagnostics.record("app_started", { groups: store.listGroups().length });
+diagnostics.start();
+const downloader = new AttachmentDownloader({ store, source, configuration, onError: diagnosticError("worker") });
 const recovery = new HistoryRecovery({
   store,
   source,
   downloader,
   configuration,
+  onError: diagnosticError("recovery"),
 });
 const historyImports = new HistoricalImports({ store, source, downloader, configuration });
 const automaticConnection = new AutomaticConnection({ source });
@@ -89,7 +103,7 @@ source.on("message", (message) => {
   try {
     downloader.receive(message);
   } catch (error) {
-    console.error("Could not queue attachment:", error.message);
+    diagnosticError("worker")(error);
   }
 });
 source.on("ready", () => {
@@ -110,7 +124,16 @@ const server = createControlServer({
   shutdown,
   automaticConnection,
   windowsStartup,
+  diagnostics,
 });
+source.on("status", status => diagnostics.record("connection_state", { state: status.state }));
+const diagnosticHeartbeat = setInterval(() => {
+  const counts = store.summary();
+  diagnostics.record("heartbeat", { state: source.status.state, saved: counts.saved, failed: counts.failed,
+    pending: counts.pending, duplicates: counts.duplicate, uptimeSeconds: Math.floor(process.uptime()),
+    groups: store.listGroups().length });
+}, 60000);
+diagnosticHeartbeat.unref();
 const dashboardUrl = `http://127.0.0.1:${configuration.port}`;
 server.listen(configuration.port, "127.0.0.1", () => {
   recovery.start();
@@ -135,6 +158,9 @@ let stopping = false;
 async function shutdown(exitCode = 0) {
   if (stopping) return;
   stopping = true;
+  diagnostics.record("app_stopping", { trigger: "shutdown" });
+  diagnostics.stop();
+  clearInterval(diagnosticHeartbeat);
   automaticConnection.suspend();
   mediaRetries.stop();
   console.log("Stopping the inbox…");

@@ -44,11 +44,6 @@ export function inspectFolder(folder, { mustExist = true } = {}) {
 
 export function validateGroupDestination(folder, groupId, store, configuration, publicFolder, { mustExist = true } = {}) {
   const selected = inspectFolder(folder, { mustExist });
-  if (configuration.standalonePilot) {
-    const root = folderKey(configuration.downloadFolder);
-    if (!folderKey(selected).startsWith(root + path.sep))
-      throw new Error("Choose a client folder inside the pilot's Downloads folder.");
-  }
   const dataRoot = configuration.stateFolder ? path.dirname(configuration.stateFolder) : null;
   const programRoot = path.dirname(publicFolder);
   // Attachments come from other group members. Start Menu folders include Startup,
@@ -59,7 +54,10 @@ export function validateGroupDestination(folder, groupId, store, configuration, 
     ...[process.env.SystemRoot, process.env.PROGRAMFILES, process.env["PROGRAMFILES(X86)"]].filter(Boolean),
     ...startMenuFolders,
     ...(dataRoot ? [path.join(dataRoot, ".local"), path.join(dataRoot, ".demo")] : []),
-    ...["src", "public", "runtime", "node_modules", "config", "scripts", "installer", ".build", "dist"]
+    ...(configuration.standalonePilot && dataRoot ? [
+      path.join(dataRoot, "dashboard"), path.join(path.dirname(dataRoot), "ClientInvoiceInbox"),
+    ] : []),
+    ...["src", "public", "runtime", "node_modules", "config", "pilot", "scripts", "installer", ".build", "dist"]
       .map((name) => path.join(programRoot, name)),
   ];
   if (protectedFolders.some((protectedPath) => foldersOverlap(selected, protectedPath)))

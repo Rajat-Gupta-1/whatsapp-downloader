@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { randomUUID } from "node:crypto";
 import { migrateDatabase } from "./database-migrations.js";
 import { folderKey, foldersOverlap } from "./group-folders.js";
+import { normalizeBlockedNumbers } from "../whatsapp/sender-identity.js";
 
 const recoveryFields = new Set([
   "status", "checkedThrough", "lastAttemptAt", "lastCheckedAt", "detail",
@@ -38,6 +39,24 @@ export class DownloadStore {
     return this.database
       .prepare("SELECT * FROM groups WHERE groupId = ?")
       .get(groupId);
+  }
+
+  blockedSenderNumbers(groupId) {
+    return this.database.prepare("SELECT phoneNumber FROM blocked_senders WHERE groupId = ? ORDER BY phoneNumber")
+      .all(groupId).map(row => row.phoneNumber);
+  }
+
+  setBlockedSenderNumbers(groupId, numbers) {
+    const normalized = normalizeBlockedNumbers(numbers);
+    if (!this.getGroup(groupId)?.linked) throw new Error("Select a linked client group.");
+    this.database.exec("BEGIN IMMEDIATE");
+    try {
+      this.database.prepare("DELETE FROM blocked_senders WHERE groupId = ?").run(groupId);
+      const insert = this.database.prepare("INSERT INTO blocked_senders(groupId, phoneNumber) VALUES (?, ?)");
+      for (const number of normalized) insert.run(groupId, number);
+      this.database.exec("COMMIT");
+    } catch (error) { this.database.exec("ROLLBACK"); throw error; }
+    return normalized;
   }
 
   saveGroup(
@@ -158,6 +177,7 @@ export class DownloadStore {
           .join(", ")} WHERE groupId = ?`,
       )
       .run(...Object.values(changes), groupId);
+    this.diagnostics?.record("recovery_result", { group: this.diagnostics.reference(groupId), status: changes.status });
   }
 
   addMessage({ messageId, groupId, sentAt, destinationPath = null, relativeFolder = null }, now = Date.now()) {
@@ -183,6 +203,11 @@ export class DownloadStore {
         "SELECT * FROM downloads WHERE groupId = ? AND contentHash = ? AND status = 'saved'",
       )
       .all(groupId, hash);
+  }
+
+  hasDifferentContentWithName(groupId, name, hash) {
+    return Boolean(this.database.prepare("SELECT 1 FROM downloads WHERE groupId = ? AND originalName = ? AND contentHash <> ? AND status = 'saved' LIMIT 1")
+      .get(groupId, name, hash));
   }
 
   nextPendingDownload() {
@@ -325,6 +350,8 @@ export class DownloadStore {
     this.database.prepare(`UPDATE history_imports SET status=?,detail=?,updatedAt=?,
       messageLimit=COALESCE(?,messageLimit) WHERE importId=?`)
       .run(status, detail, Date.now(), messageLimit ?? null, importId);
+    const job = this.diagnostics ? this.getHistoryImport(importId) : null;
+    if (job) this.diagnostics.record("history_result", { group: this.diagnostics.reference(job.groupId), status });
   }
 
   resetInterruptedImports() {

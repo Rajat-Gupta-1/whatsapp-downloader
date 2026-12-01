@@ -182,3 +182,17 @@ User authorized flat live files, date-range-only subfolders named for selected d
 ### Staff installation data rule, 5 November
 
 The operator explicitly accepts retained pilot data on their computer. New staff installations must start with empty local state and their own WhatsApp link. Distribute the verified installer containing program files and clean defaults. Upgrade preservation continues to protect each operator's existing local data.
+
+### Desktop updates and range request history
+
+The operator requested in-app access to future updates without uninstalling and a shorter older-download section. Keep coordinator-managed distribution and upgrade the Desktop edition in place, retaining each operator's settings and data. Keep older range requests available without extending the Overview page.
+
+For office distribution, the operator requested removal of pilot branding and the test-only destination restriction. The desktop edition continues its existing upgrade line and permits regular validated client folders.
+
+## Group-specific sender blocking, 28 November
+
+The operator requested blocking downloads from particular phone numbers only in selected groups. Each configured group has its own editable list. Rules apply to unsaved files in live collection, recovery, explicit history and retries. Full international numbers are required. If sender identity cannot be verified for a group with a list, hold the file for review. Saved files remain at their original destinations.
+
+## Office support diagnostics, 1 December
+
+The operator reports unexpected WhatsApp disconnections, an unresponsive Connect button after disconnect, and duplicate invoices on a separate staff computer. The operator authorized diagnostic logs at \\plusone-server\DCSWRepository\Whatsapp downloader logs for troubleshooting. Keep local rotating copies, record structured connection and download evidence and show the computer's support ID and sharing result. Client content and login secrets remain excluded. Diagnose actual duplicate and disconnect causes from the affected computer's evidence.

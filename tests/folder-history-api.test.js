@@ -39,12 +39,29 @@ test("folder and historical API requires explicit scoped requests and retains ol
   };
   assert.equal((await fetch(`${url}/api/folders/choose`, { method: "POST" })).status, 403);
   assert.equal(pickerCalls, 0);
+  assert.equal((await fetch(url + "/api/diagnostics/send", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+  })).status, 403);
   assert.equal((await request("folders/choose", {})).value.folderPath, folders[0]);
   assert.equal(pickerCalls, 1);
   const { groups } = (await request("groups/refresh", {})).value;
   const group = { groupId: groups[0].groupId, clientName: "First", enabled: true };
   assert.equal((await request("groups/save", group)).status, 400);
   assert.equal((await request("groups/save", { ...group, folderPath: folders[0] })).status, 200);
+  const blockBody = { groupId: group.groupId, numbers: ["+91 98765 43210"] };
+  assert.equal((await fetch(url + "/api/groups/blocked-senders", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(blockBody),
+  })).status, 403);
+  assert.equal((await fetch(url + "/api/groups/blocked-senders", {
+    method: "POST", headers: { "Content-Type": "application/json", "X-Inbox-Token": token, Origin: "https://untrusted.example" },
+    body: JSON.stringify(blockBody),
+  })).status, 403);
+  assert.equal((await request("groups/blocked-senders", blockBody)).status, 200);
+  assert.deepEqual((await request("state")).value.groups[0].blockedSenders, ["919876543210"]);
+  assert.equal((await request("groups/blocked-senders", { ...blockBody, numbers: ["bad"] })).status, 400);
+  assert.deepEqual(store.blockedSenderNumbers(group.groupId), ["919876543210"]);
+  assert.equal((await request("groups/blocked-senders", { ...blockBody, groupId: "333@g.us" })).status, 400);
+  assert.equal((await request("groups/blocked-senders", { ...blockBody, numbers: [] })).status, 200);
   assert.equal((await request("history/import", { groupId: group.groupId, startDate: "bad", endDate: "2020-01-02" })).status, 400);
   source.sendExample(group.groupId, false, { timestamp: Date.parse("2020-01-02T12:00:00Z") / 1000 });
   assert.equal(store.summary().saved, 0);

@@ -15,10 +15,41 @@ let lastGroups = "";
 
 let refreshing = false;
 let lastHistoryJobs = "";
+const visibleHistoryRequests = 3;
+const isActiveHistoryRequest = job => ["queued", "scanning"].includes(job.status);
 
 let manuallyChosenDestination = false;
 let suggestionRequest = 0;
 let lastBrowserChoices = "";
+let senderRulesGroupId = null;
+element("send-diagnostics").addEventListener("click", () =>
+  void perform(() => api("diagnostics/send", {}), "Log transfer requested. Check Support logs for the result."));
+
+function editBlockedSenders(group) {
+  senderRulesGroupId = group.groupId;
+  element("blocked-senders-group").textContent = group.clientName + " · " + group.groupName;
+  element("blocked-senders-numbers").value = (group.blockedSenders || []).map(number => "+" + number).join("\n");
+  element("blocked-senders-feedback").hidden = true;
+  element("blocked-senders-dialog").showModal();
+  element("blocked-senders-numbers").focus();
+}
+
+element("blocked-senders-cancel").addEventListener("click", () => element("blocked-senders-dialog").close());
+element("blocked-senders-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = element("blocked-senders-save");
+  button.disabled = true;
+  try {
+    const text = element("blocked-senders-numbers").value.trim();
+    const numbers = text ? text.split(/[,\r\n]+/).map(number => number.trim()).filter(Boolean) : [];
+    await api("groups/blocked-senders", { groupId: senderRulesGroupId, numbers });
+    element("blocked-senders-dialog").close();
+    showFeedback("Blocked senders saved for this group.");
+    await refresh();
+  } catch (error) {
+    showFeedback(error.message, true, "blocked-senders-feedback");
+  } finally { button.disabled = false; }
+});
 
 function renderConnectionBrowser(browser) {
   element("connection-browser-controls").hidden = !browser;
@@ -129,6 +160,8 @@ function renderGroups(state) {
       if (!window.confirm("Remove the link for " + group.clientName + "? Monitoring stops and active searches are cancelled. Files, queued work and folder ownership are retained. You can add this exact group again later.")) return;
       await api("groups/unlink", { groupId: group.groupId, confirm: true });
     }));
+    actions.append(actionButton("Blocked senders" + (group.blockedSenders?.length ? " (" + group.blockedSenders.length + ")" : ""),
+      () => editBlockedSenders(group)));
     actions.append(actionButton("Edit folder", () => editGroup(group)));
     element("group-list").append(fragment);
   }
@@ -166,8 +199,9 @@ function renderHistory(state) {
   const signature = JSON.stringify(state.historyImports);
   if (signature === lastHistoryJobs) return;
   lastHistoryJobs = signature;
-  const rows = [];
-  for (const job of state.historyImports || []) {
+  const jobs = (state.historyImports || []).slice().sort((first, second) =>
+    Number(isActiveHistoryRequest(second)) - Number(isActiveHistoryRequest(first)));
+  const rows = jobs.map(job => {
     const row = document.createElement("article");
     row.className = "history-job";
     const heading = document.createElement("h3");
@@ -181,11 +215,15 @@ function renderHistory(state) {
     const folder = document.createElement("code");
     folder.textContent = job.destinationPath + (job.relativeFolder ? " / " + job.relativeFolder : "");
     row.append(heading, status, detail, folder);
-    if (["queued", "scanning"].includes(job.status)) row.append(actionButton("Cancel search", () => api("history/cancel", { importId: job.importId })));
+    if (isActiveHistoryRequest(job)) row.append(actionButton("Cancel search", () => api("history/cancel", { importId: job.importId })));
     if (["failed", "incomplete"].includes(job.status)) row.append(actionButton("Retry range check", () => api("history/retry", { importId: job.importId })));
-    rows.push(row);
-  }
-  element("history-jobs").replaceChildren(...rows);
+    return row;
+  });
+  const olderRows = rows.slice(visibleHistoryRequests);
+  element("history-jobs").replaceChildren(...rows.slice(0, visibleHistoryRequests));
+  element("more-history-jobs").hidden = olderRows.length === 0;
+  element("more-history-summary").textContent = "More recent requests (" + olderRows.length + ")";
+  element("older-history-jobs").replaceChildren(...olderRows);
 }
 
 async function refresh() {
@@ -194,6 +232,18 @@ async function refresh() {
   try {
     const state = await api("state?view=overview");
     currentState = state;
+    const support = state.diagnostics;
+    element("diagnostic-panel").hidden = !support;
+    if (support) {
+      const labels = { waiting: "Waiting to send", sending: "Sending", sent: "Sent to shared folder",
+        unavailable: "Shared folder unavailable. Logs remain on this computer", off: "Shared logging is off" };
+      element("diagnostic-status").textContent = "Support ID " + (support.supportId || "unavailable") + " · " +
+        (support.localState === "ready" ? labels[support.sharedState] : "Local logs could not be written") +
+        (support.lastSharedAt ? " · Last sent " + new Date(support.lastSharedAt).toLocaleString() : "");
+      element("diagnostic-local-folder").textContent = support.localFolder;
+      element("diagnostic-shared-folder").textContent = support.sharedFolder || "Off";
+      element("send-diagnostics").disabled = !support.sharedFolder || support.sharedState === "sending" || support.localState !== "ready";
+    }
     renderConnectionBrowser(state.connectionBrowser);
     const startup = state.windowsStartup || { available: false, detail: "Available in the installed normal app." };
     element("start-with-windows").disabled = !startup.available;

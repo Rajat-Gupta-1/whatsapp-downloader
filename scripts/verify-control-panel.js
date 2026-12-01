@@ -50,6 +50,9 @@ let shutdownCalls = 0;
 let chosenBrowser = "auto";
 let browserChoiceCalls = 0;
 const startupStatus = { available: true, enabled: false, registered: false, detail: "Fixture startup off" };
+let diagnosticSends = 0;
+const diagnosticStatus = { supportId: "fixture-support", localState: "ready", localFolder: path.join(root, "diagnostics"),
+  sharedFolder: path.join(root, "Fixture shared logs"), sharedState: "unavailable", lastSharedAt: null };
 const server = createControlServer({
   store,
   source,
@@ -63,6 +66,8 @@ const server = createControlServer({
     select(id) { if (id !== "chrome") throw new Error("Choose the fixture browser."); chosenBrowser = id; browserChoiceCalls++; },
   },
   windowsStartup: { status: startupStatus, async setEnabled(enabled) { startupStatus.enabled = enabled; startupStatus.registered = enabled; startupStatus.detail = enabled ? "Fixture starts silently after sign-in" : "Fixture startup off"; } },
+  diagnostics: { status: () => diagnosticStatus, sync() { diagnosticSends++; diagnosticStatus.sharedState = "sent"; },
+    record() {} },
   configuration,
   publicFolder: path.join(projectFolder, "public"),
 });
@@ -109,13 +114,21 @@ try {
       body,
     );
   const initial = (await request("state")).result;
+  assert.equal(await page.$eval("#diagnostic-panel", node => node.hidden), false);
+  await page.click("#diagnostic-panel summary");
+  assert.match(await page.$eval("#diagnostic-status", node => node.textContent), /Shared folder unavailable/);
+  await page.click("#send-diagnostics");
+  await page.waitForFunction(() => document.getElementById("diagnostic-status").textContent.includes("Sent to shared folder"));
+  assert.equal(diagnosticSends, 1);
   assert.equal(await page.title(), "Whatsapp downloader");
   assert.equal(await page.$eval("main",node=>node.textContent.includes("QR code not appearing?")),false);
   assert.ok(await page.evaluate(()=>Boolean(document.querySelector(".continuity-panel").compareDocumentPosition(document.querySelector('[aria-labelledby="duplicates-title"]')) & Node.DOCUMENT_POSITION_FOLLOWING)));
   assert.equal(await page.$eval('.continuity-panel a',node=>node.getAttribute("href")),"/activity?status=failed");
   assert.equal(await page.$eval("#app-version", element => element.textContent),
     `Whatsapp downloader ${JSON.parse(fs.readFileSync(path.join(projectFolder, "package.json"), "utf8")).version} · DEMO`);
-  assert.equal((await page.goto(`http://127.0.0.1:${port}/team-guide`)).status(), 200);
+  await Promise.all([page.waitForNavigation(), page.click('a[href="/team-guide#update-app"]')]);
+  assert.equal(new URL(page.url()).hash, "#update-app");
+  assert.match(await page.$eval("#update-app", node => node.textContent), /Run the newer installer over the existing installation/);
   await page.goto(`http://127.0.0.1:${port}`, {waitUntil: "networkidle0"});
   currentCheck = "connecting the fictional account";
   if (initial.connection.state !== "ready") {
@@ -202,6 +215,46 @@ try {
       await page.evaluate(() => window.releaseSuggestionPreview());
     }
   }
+  currentCheck = "saving sender blocks for one group";
+  const openSenderRules = async () => {
+    const buttons = await page.$$(".group-row:first-child .group-actions button");
+    const index = await page.$$eval(".group-row:first-child .group-actions button",
+      rows => rows.findIndex(row => row.textContent.startsWith("Blocked senders")));
+    await buttons[index].click();
+  };
+  await openSenderRules();
+  await page.locator("#blocked-senders-numbers").fill("+91 98765 43210\n919876543210");
+  await page.click("#blocked-senders-save");
+  currentCheck = "closing the saved sender dialog";
+  await page.waitForFunction(() => !document.getElementById("blocked-senders-dialog").open);
+  currentCheck = "updating the saved sender count";
+  await page.waitForFunction(() => [...document.querySelectorAll(".group-row:first-child button")].some(button => button.textContent === "Blocked senders (1)"));
+  assert.deepEqual(store.blockedSenderNumbers("120363000001@g.us"), ["919876543210"]);
+  assert.deepEqual(store.blockedSenderNumbers("120363000002@g.us"), []);
+  await openSenderRules();
+  await page.locator("#blocked-senders-numbers").fill("bad");
+  await page.click("#blocked-senders-save");
+  currentCheck = "displaying invalid sender feedback";
+  await page.waitForFunction(() => !document.getElementById("blocked-senders-feedback").hidden);
+  assert.equal(await page.$eval("#blocked-senders-dialog", node => node.open), true);
+  assert.deepEqual(store.blockedSenderNumbers("120363000001@g.us"), ["919876543210"]);
+  currentCheck = "cancelling the sender dialog";
+  await page.click("#blocked-senders-cancel");
+  currentCheck = "reopening the sender dialog";
+  await openSenderRules();
+  assert.equal(await page.$eval("#blocked-senders-numbers", node => node.value), "+919876543210");
+  currentCheck = "checking sender rules on mobile";
+  // Resize the open dialog without changing emulation mode, which reloads the page.
+  await page.setViewport({ width: 390, height: 844 });
+  assert.ok(await page.$eval("#blocked-senders-dialog", node => node.getBoundingClientRect().width <= innerWidth));
+  assert.ok(await page.$eval("#blocked-senders-dialog", node => node.scrollWidth <= node.clientWidth + 1));
+  await page.screenshot({ path: path.join(outputFolder, "blocked-senders-mobile.png"), fullPage: false });
+  currentCheck = "clearing the sender list on mobile";
+  await page.locator("#blocked-senders-numbers").fill("");
+  await page.locator("#blocked-senders-save").click();
+  await page.waitForFunction(() => !document.getElementById("blocked-senders-dialog").open);
+  assert.deepEqual(store.blockedSenderNumbers("120363000001@g.us"), []);
+  await page.setViewport({ width: 1440, height: 1080 });
   assert.equal(await page.$("#activity"), null, "Activity must not be rendered on Overview.");
   assert.equal(await page.$eval("#group-options", menu => /@g\.us|12036300000/.test(menu.textContent)), false);
   const before = (await request("state")).result.summary;
@@ -336,6 +389,22 @@ try {
     assert.ok(selectedFolders.includes(entry.destinationPath));
     assert.ok(fs.existsSync(path.join(entry.destinationPath, entry.filePath)));
   }
+  currentCheck = "keeping the recent range requests compact";
+  const originalRequest = remapped.historyImports[0];
+  for (let index = 1; index <= 6; index++) {
+    const request = store.createHistoryImport(originalRequest, originalRequest.createdAt + index);
+    store.updateHistoryImport(request.importId, "checked", "Fixture range checked.");
+  }
+  store.createHistoryImport(originalRequest, originalRequest.createdAt - 1);
+  await page.waitForFunction(() => document.querySelectorAll("#history-jobs .history-job").length === 3);
+  assert.match(await page.$eval("#history-jobs article", node => node.textContent), /Queued \/ waiting/);
+  assert.equal(await page.$eval("#more-history-jobs", node => node.open), false);
+  assert.equal(await page.$eval("#more-history-summary", node => node.textContent), "More recent requests (5)");
+  await page.click("#more-history-summary");
+  assert.equal(await page.$$eval("#older-history-jobs article", rows => rows.length), 5);
+  assert.ok(await page.$eval("#older-history-jobs", node => node.scrollHeight > node.clientHeight));
+  assert.ok(await page.$("#older-history-jobs button"));
+  await page.click("#more-history-summary");
   assert.equal(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -416,7 +485,10 @@ try {
   await page.waitForFunction(() => document.getElementById("connection-title").textContent === "Connected and listening");
   assert.equal(browserChoiceCalls, 2);
   page.on("dialog", dialog => dialog.accept());
-  await page.locator(".group-row:first-child .group-actions button:nth-last-child(2)").click();
+  const groupActionButtons = await page.$$(".group-row:first-child .group-actions button");
+  const removeLinkIndex = await page.$$eval(".group-row:first-child .group-actions button",
+    buttons => buttons.findIndex(button => button.textContent === "Remove link"));
+  await groupActionButtons[removeLinkIndex].click();
   await page.waitForFunction(() => document.querySelectorAll(".group-row").length === 1);
   assert.equal(store.getGroup("120363000001@g.us").linked, 0);
   assert.equal(store.getGroup("120363000001@g.us").enabled, 0);

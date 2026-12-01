@@ -48,7 +48,7 @@ test("schema-2 upgrade produces a verified backup before adding durable link sta
   old.exec("ALTER TABLE groups DROP COLUMN linked; ALTER TABLE downloads DROP COLUMN relativeFolder; ALTER TABLE history_imports DROP COLUMN relativeFolder; PRAGMA user_version=2"); old.close();
   const upgraded = new DownloadStore(file);
   try {
-    assert.equal(upgraded.database.prepare("PRAGMA user_version").get().user_version, 5);
+    assert.equal(upgraded.database.prepare("PRAGMA user_version").get().user_version, 6);
     const backup = new DatabaseSync(upgraded.migrationBackupPath, { readOnly: true });
     try {
       assert.equal(backup.prepare("PRAGMA user_version").get().user_version, 2);

@@ -89,6 +89,24 @@ test("Windows Start Menu and Startup folders cannot receive group attachments", 
   assert.equal(validateGroupDestination(ordinary, "222@g.us", f.store, f.configuration, publicFolder), ordinary);
 });
 
+test("desktop groups can use an external folder while protecting app data and historical ownership", context => {
+  const f = fixture(context);
+  const dataRoot = f.makeFolder("app-data/WhatsappDownloaderPilot");
+  const configuration = { ...f.configuration, standalonePilot: true,
+    stateFolder: path.join(dataRoot, ".local"), downloadFolder: path.join(dataRoot, "downloads") };
+  const legacy = f.makeFolder("app-data/WhatsappDownloaderPilot/downloads/Legacy Client");
+  f.store.saveGroup({ ...f.group, destinationPath: legacy }, 120000);
+  f.store.saveGroup({ ...f.group, destinationPath: f.second }, 130000);
+  const publicFolder = path.resolve("public");
+  assert.equal(validateGroupDestination(f.second, f.group.groupId, f.store, configuration, publicFolder), f.second);
+  assert.equal(validateGroupDestination(legacy, f.group.groupId, f.store, configuration, publicFolder), legacy);
+  assert.throws(() => validateGroupDestination(legacy, "222@g.us", f.store, configuration, publicFolder), /another group/);
+  for (const name of ["app-data/WhatsappDownloaderPilot/.local", "app-data/WhatsappDownloaderPilot/dashboard",
+    "app-data/ClientInvoiceInbox/.local"]) {
+    assert.throws(() => validateGroupDestination(f.makeFolder(name), f.group.groupId, f.store, configuration, publicFolder), /outside/);
+  }
+});
+
 test("remapping a legacy group materializes old record paths without moving files", context => {
   const f = fixture(context);
   const legacy = { groupId: "333@g.us", groupName: "Legacy", clientName: "Legacy", folderName: "Legacy__333" };

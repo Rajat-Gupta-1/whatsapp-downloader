@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { readConfiguration, projectFolder } from "../src/configuration.js";
 import { readStartupOptions } from "../src/startup-options.js";
+import { officeLogFolder } from "../src/diagnostics/diagnostic-log.js";
 
 test("installed first run creates private defaults and preserves edited settings across upgrades", (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "inbox-install-config-"));
@@ -27,6 +28,21 @@ test("installed first run creates private defaults and preserves edited settings
   fs.writeFileSync(configurationPath, JSON.stringify(settings));
   const second = readConfiguration({ root: application, dataRoot, userDownloads });
   assert.equal(second.maximumDownloadAttempts, 7);
+  const desktop = readConfiguration({ root: application, dataRoot, userDownloads, standalonePilot: true });
+  assert.equal(desktop.suggestedClientFolderRoot, userDownloads);
+  assert.equal(desktop.downloadFolder, first.downloadFolder);
+  assert.equal(desktop.stateFolder, first.stateFolder);
+  assert.equal(desktop.maximumDownloadAttempts, 7);
+  assert.equal(desktop.diagnosticsSharedFolder, officeLogFolder);
+  settings.diagnosticsSharedFolder = "";
+  fs.writeFileSync(configurationPath, JSON.stringify(settings));
+  assert.equal(readConfiguration({ root: application, dataRoot, userDownloads, standalonePilot: true }).diagnosticsSharedFolder, "");
+  settings.diagnosticsSharedFolder = "relative/path";
+  fs.writeFileSync(configurationPath, JSON.stringify(settings));
+  assert.throws(() => readConfiguration({ root: application, dataRoot, userDownloads, standalonePilot: true }), /diagnosticsSharedFolder/);
+  delete settings.diagnosticsSharedFolder;
+  fs.writeFileSync(configurationPath, JSON.stringify(settings));
+  assert.equal(fs.existsSync(userDownloads), false);
   const demo = readConfiguration({ root: application, dataRoot, demo: true });
   assert.equal(demo.stateFolder, path.join(dataRoot, ".demo"));
   assert.notEqual(demo.downloadFolder, first.downloadFolder);

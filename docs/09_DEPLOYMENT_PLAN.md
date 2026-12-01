@@ -70,3 +70,19 @@ Use the regular1.6.5 installer and matching checksum. Stop/back up, retain progr
 ## Desktop pilot1.7.0
 
 Stop the source pilot and close its window, then install the Desktop pilot candidate in the same selected program scope/location on later upgrades. Setup defaults to Program Files and offers unchecked sign-in background permission. WebView2 Runtime is checked before installation. Use the Desktop pilot shortcut, review login/group destinations and verify a harmless sample. Saved pilot data survives uninstall. Apply manual coordinator updates with matching checksum. Actual sign-in and second-PC validation remain release gates.
+
+## Desktop pilot 1.7.2 office update
+
+Share the regular 1.7.2 installer and its checksum through the team channel. For existing desktop installations, stop the collector, close the app window and back up the local data and client folders. Run setup in the existing scope over the existing installation. Setup selects its recorded folder and preserves the existing startup choice. For a per-user installation, use the same Windows account and the existing explicit /CURRENTUSER option. Open the usual shortcut, confirm the version and check a sample attachment. First installations still begin with clean defaults and prompt for startup consent.
+
+## Desktop 1.7.3 office installer
+
+Use the WhatsappDownloader-Desktop-Setup-1.7.3-x64 installer and matching checksum for office distribution. The upgrade procedure above applies to 1.7.2 pilot installations. The existing program folder can still carry its original name, while the new shortcut and Windows app entry show Whatsapp downloader Desktop. A fresh setup uses the new program folder name. Existing client folders stay in place. Use Edit folder to point future downloads at a different validated destination.
+
+## Desktop 1.8.0 sender rules
+
+Use the 1.8.0 desktop installer over the stopped 1.7.3 installation with the same program folder and scope. Retain the stopped-app backup and client folders. The first start creates a consistent pre-schema-6 SQLite snapshot before migration. The previous 1.7.3 program requires its matching pre-upgrade database when rolling back. Configure Blocked senders separately on each intended group and verify an allowed and blocked harmless attachment. Empty initial lists preserve existing collection behavior.
+
+## Desktop 1.8.1 support logging
+
+Upgrade the stopped app in its existing scope and program folder. Version 1.8.1 continues schema 6. Under Support logs, confirm a support ID and successful transfer to the office share under the ordinary staff Windows account. Permission or network failure leaves a local fallback and a visible transfer result. After an incident, collect the installation's four JSONL files promptly and provide the approximate time and app version. Staff-PC connection and duplicate causes must be established from that computer's evidence.
