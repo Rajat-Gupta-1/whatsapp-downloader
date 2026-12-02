@@ -26,6 +26,11 @@ function renderDownloads(state) {
     name.className = "file-title";
     name.textContent = entry.originalName || "Attachment awaiting download";
     file.append(name);
+    if (entry.filePath && ["saved", "duplicate"].includes(entry.status)) {
+      const savedName = document.createElement("small");
+      savedName.textContent = "Saved as " + entry.filePath.split(/[\\/]/).at(-1);
+      file.append(savedName);
+    }
     const detail = document.createElement("small");
     detail.textContent =
       entry.error ||

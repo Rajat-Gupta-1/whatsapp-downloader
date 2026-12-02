@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomUUID, randomInt } from "node:crypto";
 import mime from "mime-types";
 import {
   containedPath,
@@ -47,6 +47,7 @@ export class AttachmentDownloader {
     configuration,
     onError = console.error,
     now = Date.now,
+    createFileCode = () => randomInt(36 ** 5).toString(36).toUpperCase().padStart(5, "0"),
     wait = (milliseconds) =>
       new Promise((resolve) => setTimeout(resolve, milliseconds)),
   }) {
@@ -56,6 +57,7 @@ export class AttachmentDownloader {
     this.onError = onError;
     this.wait = wait;
     this.now = now;
+    this.createFileCode = createFileCode;
     this.diagnostics = configuration.diagnostics;
     this.messageCache = new Map();
     this.running = null;
@@ -373,11 +375,33 @@ export class AttachmentDownloader {
         ensureSafeDirectory(downloadFolder, group.folderName));
     inspectFolder(destinationPath);
     const publicationFolder = relativeFolder ? ensureSafeDirectory(destinationPath, relativeFolder) : destinationPath;
-    const messageHash = hashBytes(Buffer.from(entry.messageId));
-    const fileName = `${entry.sentAt}_${messageHash}_${safeFileName(originalName)}`;
+    const safeName = safeFileName(originalName);
+    const extension = path.extname(safeName);
+    const stem = path.basename(safeName, extension);
+    const legacyName = entry.sentAt + "_" + hashBytes(Buffer.from(entry.messageId)) + "_" + safeName;
+    // Retain a name reserved before a retry, including an old-format crash publication.
+    let relativeFilePath = entry.filePath;
+    if (!relativeFilePath) {
+      let fileName = legacyName;
+      if (!fs.existsSync(containedPath(publicationFolder, legacyName))) {
+        let available = false;
+        for (let attempt = 0; attempt < 20; attempt++) {
+          const code = this.createFileCode();
+          if (!/^[A-Z0-9]{5}$/.test(code)) throw new Error("Invalid attachment filename code.");
+          fileName = stem + "_" + code + extension;
+          if (!fs.existsSync(containedPath(publicationFolder, fileName))) { available = true; break; }
+        }
+        if (!available) throw new Error("Could not reserve a unique attachment filename. Retry the download.");
+      }
+      relativeFilePath = path.join(relativeFolder, fileName);
+      // Reserve before publishing so restart recovery keeps exactly this filename.
+      this.store.updateDownload(entry.messageId, { filePath: relativeFilePath, originalName });
+    }
+    const fileName = path.basename(relativeFilePath);
+    if (path.normalize(path.join(relativeFolder, fileName)) !== path.normalize(relativeFilePath))
+      throw new Error("Reserved attachment path does not match its accepted destination.");
     const filePath = containedPath(publicationFolder, fileName);
-    // The final filename is deterministic, so a crash between the file write and
-    // database update can be recovered without creating another copy.
+    // A reserved name may already exist after a crash. Reuse only the exact bytes.
     if (fs.existsSync(filePath)) {
       if (
         fs.lstatSync(filePath).isSymbolicLink() ||
@@ -417,7 +441,7 @@ export class AttachmentDownloader {
       contentHash,
       originalName,
       bytes: bytes.length,
-      filePath: path.join(relativeFolder, fileName),
+      filePath: relativeFilePath,
       destinationPath,
       error: null,
     });

@@ -1,5 +1,11 @@
 # Changelog
 
+## Desktop 1.8.3
+
+- Preserve readable original filenames with a five-character alphanumeric suffix before the extension.
+- Retain reserved names across retries and restart recovery, with collision checks and no overwrite.
+- Show the actual saved filename alongside the original name in Download activity.
+
 ## Desktop 1.8.2
 
 - Correct the obsolete bundled WhatsApp protocol version that caused error 405 before QR.

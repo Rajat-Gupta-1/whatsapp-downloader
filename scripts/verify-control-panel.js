@@ -448,6 +448,8 @@ try {
   assert.equal(await page.$("#group-form"), null);
   assert.equal(await page.$$eval("#download-rows tr", rows => rows.length), 6);
   assert.equal(await page.$eval("#download-rows", rows => rows.textContent.includes("2020-01-02 to 2020-01-02")), true);
+  assert.equal(await page.$eval("#download-rows", rows => rows.textContent.includes("Saved as ")), true);
+  assert.equal(await page.$eval("#download-rows", rows => /_[A-Z0-9]{5}\.[A-Za-z0-9]+/.test(rows.textContent)), true);
   await page.screenshot({ path: path.join(outputFolder, "activity-mobile.png"), fullPage: true });
   await page.select("#activity-filter", "failed");
   await page.waitForFunction(() => !document.getElementById("activity-empty").hidden);

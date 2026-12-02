@@ -149,3 +149,11 @@ Shared staff support logs were accessible and showed repeated 405 closures befor
 TASK-037 completed locally. Native 192 and adapter 10 tests passed. Both the source adapter and the final packaged adapter under bundled Node reached a fresh QR without linking a phone. Final QA 1.8.1-to-1.8.2 and fresh-install/repeat-upgrade/uninstall passed, retaining operational data and startup preference. All 2,299 payload hashes, 50 source assets and runtime/tool publisher checks passed. Schema and dependency pins remain unchanged. [Verification record](testing/PROTOCOL_RECOVERY_2026-12-01.md).
 
 The unsigned installer is dist/WhatsappDownloader-Desktop-Setup-1.8.2-x64.exe with SHA-256 e3dca4f25cab345718f4d4fe013ef41d65e2049fd4f888c9de16026f592995f3. Update the affected staff computer in place, verify connected readiness or operator QR linking and a harmless attachment, then inspect its new support logs if another failure occurs. The operator's active local installation/account was not stopped or altered during these checks.
+
+## Desktop 1.8.3 readable filenames, 2 December
+
+TASK-038 completed locally. New saved filenames use the original safe basename followed by an underscore and five uppercase letters/digits before the extension. The relative filename is reserved in the existing pending record before writing and reused on retry/restart. Collision checks and byte validation prevent overwrite. Old-format crash publications and existing saved paths are retained. Activity shows the original filename and Saved as basename.
+
+Native 195, direct adapter 10 and hidden UI passed. Final-payload QA upgrade from 1.8.2 and fresh install/repeat upgrade/uninstall retained settings, group/download records, files and startup preference. Final payload privacy, 2,299 file hashes, 50 source assets and binary provenance passed. Schema and dependencies remain unchanged. [Verification record](testing/READABLE_FILENAMES_2026-12-02.md).
+
+Distribute dist/WhatsappDownloader-Desktop-Setup-1.8.3-x64.exe and its checksum, SHA-256 651fd169d8a15ab05a47ae29da4decca4039498a1703e54d33300c5fa11bd57c. Installer is unsigned. The operator's existing files/account were not modified. After upgrading one staff computer, check a harmless document's original and Saved as names and repeat its bytes to verify Duplicate skipped.

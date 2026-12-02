@@ -245,3 +245,9 @@ The direct adapter logs numeric disconnect codes and collection records retain t
 Staff diagnostic logs established a repeated 405 before QR. A fresh probe reproduced that rejection with the pinned library's bundled 2.3000.1043857760 version. Version 2.3000.1056665813, retrieved through the official WhatsApp Web endpoint, reached QR under the same browser identity. The integration dependency remains pinned.
 
 The desktop protocol helper starts with that verified release value or a valid previously successful private cache. It performs a bounded official lookup only after a 405 rejection, with an eight-second timeout and five-minute cooldown, and validates a changed numeric [2,3000,revision] tuple before using it. QR or readiness confirms the private cache through an atomic write. Invalid/linked caches are ignored. An optional whatsappWebVersion configuration override is validated and remains authoritative. Diagnostics record protocol_selected with version and source. No session removal or account relinking is automated.
+
+## 44. Readable attachment names
+
+New saves use safeFileName to retain the original basename and supported extension, then append a random five-character base-36 suffix before the extension. A bounded collision check chooses an unused candidate. Persist the chosen relative path in the existing download record before writing bytes. Resume reads that path and only reuses an existing physical copy after verifying its bytes.
+
+For pending pre-change records lacking a path, first check their old timestamp/full-message-hash name to recover a prior crash publication. New short-name reservations preserve existing relative folder and destination snapshots. No schema migration is needed. Existing hard-link publication, no-overwrite and per-group deduplication checks remain in effect. Activity shows the original filename and actual saved basename.

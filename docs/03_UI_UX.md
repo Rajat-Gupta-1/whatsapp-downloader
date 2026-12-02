@@ -146,3 +146,5 @@ Overview links directly to Update app in the local team guide. Download older fi
 Each configured group has a Blocked senders button showing its count when nonzero. A separate accessible modal identifies the client and group, accepts international numbers on separate lines or separated by commas, and offers Save and Cancel. Validation errors stay in the dialog. Empty Save clears the list. Activity shows the reason for a held download and offers the existing Retry after the operator changes the rule.
 
 Support logs is a collapsed section beneath the duplicate explanation. It shows the support ID, local diagnostic folder, shared target, transfer result and last successful transfer time. Send logs now is disabled during transfer or when sharing or local logging is unavailable. A share failure explicitly explains that local logs remain available.
+
+Activity retains the original attachment name as its primary label and shows Saved as with the actual basename for saved and duplicate rows. New filenames follow Invoice 123_A7K2P.pdf. Filename sanitation and supported path-length limits still apply.

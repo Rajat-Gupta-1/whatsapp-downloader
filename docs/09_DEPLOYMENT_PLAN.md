@@ -90,3 +90,7 @@ Upgrade the stopped app in its existing scope and program folder. Version 1.8.1 
 ## Desktop 1.8.2 protocol correction
 
 Stop the app, close its window and run the newer setup over the same installation. Schema, account data, support ID and group destinations are retained. Open Connect WhatsApp and verify either saved-session readiness or a new QR. Phone linking is an operator step. On a subsequent failure, send Support logs again, which now include the selected protocol version and source.
+
+## Desktop 1.8.3 readable names
+
+Upgrade the stopped app in the existing program folder and scope. New downloads use the original safe basename with a five-character code before the extension. Older saved files retain their recorded names. Compare a harmless sample against Activity's Saved as field after upgrade. Existing schema 6, account data, groups and destinations are retained.

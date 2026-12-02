@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { DownloadStore } from "../src/storage/download-store.js";
 import { AttachmentDownloader, markAsInternetDownload } from "../src/services/attachment-downloader.js";
 import { groupFolderName } from "../src/storage/safe-paths.js";
@@ -216,8 +217,9 @@ test("crash after file publication is recovered without writing another file", a
   const entry = fixture.store.getDownload(message.id._serialized);
   const group = fixture.store.getGroup(firstGroupId);
   const updateDownload = fixture.store.updateDownload.bind(fixture.store);
-  fixture.store.updateDownload = () => {
-    throw new Error("simulated process crash");
+  fixture.store.updateDownload = (id, changes) => {
+    if (changes.status === "saved") throw new Error("simulated process crash");
+    return updateDownload(id, changes);
   };
   assert.throws(
     () =>
@@ -228,6 +230,9 @@ test("crash after file publication is recovered without writing another file", a
     /simulated process crash/,
   );
   fixture.store.updateDownload = updateDownload;
+  const reserved = fixture.store.getDownload(message.id._serialized).filePath;
+  assert.match(path.basename(reserved), /^invoice_[A-Z0-9]{5}\.pdf$/);
+  assert.equal(fs.existsSync(fixture.savedPath(message.id._serialized)), true);
   const restartedWorker = new AttachmentDownloader({
     store: fixture.store,
     source: fixture.source,
@@ -240,8 +245,51 @@ test("crash after file publication is recovered without writing another file", a
     fixture.store.getDownload(message.id._serialized).status,
     "saved",
   );
+  assert.equal(fixture.store.getDownload(message.id._serialized).filePath, reserved);
   const monthFolder = path.dirname(fixture.savedPath(message.id._serialized));
   assert.equal(fs.readdirSync(monthFolder).length, 1);
+});
+
+test("readable filenames preserve original names and extensions and handle short-code collisions", async context => {
+  const f = makeFixture(context);
+  const codes = ["A7K2P", "A7K2P", "B8L3Q"];
+  f.downloader.createFileCode = () => codes.shift();
+  await f.receive(f.message("name-first", { filename: "Invoice 123.xlsx", content: "first" }));
+  await f.receive(f.message("name-second", { filename: "Invoice 123.xlsx", content: "second" }));
+  assert.equal(path.basename(f.savedPath("name-first")), "Invoice 123_A7K2P.xlsx");
+  assert.equal(path.basename(f.savedPath("name-second")), "Invoice 123_B8L3Q.xlsx");
+  assert.equal(fs.readFileSync(f.savedPath("name-first"), "utf8"), "first");
+  assert.equal(fs.readFileSync(f.savedPath("name-second"), "utf8"), "second");
+  assert.equal(f.store.getDownload("name-first").originalName, "Invoice 123.xlsx");
+});
+
+test("pending records recover an old-format crash publication without creating a short-name copy", async context => {
+  const f = makeFixture(context);
+  const id = "old-publication";
+  f.message(id);
+  f.store.addMessage({ messageId: id, groupId: firstGroupId, sentAt, relativeFolder: "" });
+  const group = f.store.getGroup(firstGroupId);
+  const folder = path.join(f.configuration.downloadFolder, group.folderName);
+  fs.mkdirSync(folder, { recursive: true });
+  const legacy = sentAt + "_" + createHash("sha256").update(id).digest("hex") + "_invoice.pdf";
+  fs.writeFileSync(path.join(folder, legacy), "invoice bytes");
+  await f.downloader.kick();
+  assert.equal(f.store.getDownload(id).filePath, legacy);
+  assert.equal(fs.readdirSync(folder).length, 1);
+});
+
+test("a conflicting reserved filename is never overwritten on restart", async context => {
+  const f = makeFixture(context);
+  f.message("reserved-conflict");
+  const group = f.store.getGroup(firstGroupId);
+  const folder = path.join(f.configuration.downloadFolder, group.folderName);
+  fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(path.join(folder, "invoice_A7K2P.pdf"), "unrelated");
+  f.store.addMessage({ messageId: "reserved-conflict", groupId: firstGroupId, sentAt, relativeFolder: "" });
+  f.store.updateDownload("reserved-conflict", { filePath: "invoice_A7K2P.pdf" });
+  await f.downloader.kick();
+  assert.equal(f.store.getDownload("reserved-conflict").status, "failed");
+  assert.equal(fs.readFileSync(path.join(folder, "invoice_A7K2P.pdf"), "utf8"), "unrelated");
 });
 
 test("recovered messages are blocked if WhatsApp returns a different group identity", async (context) => {

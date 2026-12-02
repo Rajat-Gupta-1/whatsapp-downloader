@@ -38,6 +38,8 @@ Authority: [PRD](01_PRD.md), [TRD](02_TRD.md). All workflows use one local opera
 
 ## WF-003: accept and save an attachment
 
+For new 1.8.3 publication, reserve the original safe basename with a five-character code before the extension in the existing pending record before writing. Retry and restart reuse that path. Check old deterministic publication paths for pre-change crash recovery. Activity presents both the original and saved names.
+
 | Field                        | Specification                                                                                                                                                                                         |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Purpose / starting condition | Incoming/outgoing media event, normal recovery result or explicitly scoped import result.                                                                                                                                                     |

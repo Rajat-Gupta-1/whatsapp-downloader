@@ -196,3 +196,7 @@ The operator requested blocking downloads from particular phone numbers only in 
 ## Office support diagnostics, 1 December
 
 The operator reports unexpected WhatsApp disconnections, an unresponsive Connect button after disconnect, and duplicate invoices on a separate staff computer. The operator authorized diagnostic logs at \\plusone-server\DCSWRepository\Whatsapp downloader logs for troubleshooting. Keep local rotating copies, record structured connection and download evidence and show the computer's support ID and sharing result. Client content and login secrets remain excluded. Diagnose actual duplicate and disconnect causes from the affected computer's evidence.
+
+## Readable attachment filenames, 2 December
+
+The operator requested original downloaded filenames with a short optional uniqueness code. New files preserve the safe original basename with a five-character alphanumeric suffix before the extension. Existing names, group destinations and byte-based duplicate rules are retained. Activity shows the original and saved names for comparison.
